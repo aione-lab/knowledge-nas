@@ -106,22 +106,27 @@
       "type": "infra",
       "priority": "medium",
       "complexity": "small",
-      "status": "in-progress",
+      "status": "done",
       "depends_on": [
         "TASK-001"
       ],
       "blocks_feature": null,
       "assigned_session": "2026-12-02T12:09:02.717Z",
       "started": "2026-12-02",
-      "completed_session": null,
-      "fix_commit": null,
-      "evidence": null,
+      "completed_session": "2026-12-02T12:16:55.335Z",
+      "fix_commit": "3c03faa",
+      "evidence": "https://github.com/aione-lab/knowledge-nas/pull/4 — CI 46879041742 success: av-scan-test 12/12 (EICAR attachment -> exit 2 + webhook alert in 1 cycle), drill + smoke pass",
       "notes": null,
       "work_log": [
         {
           "session": "2026-12-02T12:09:02.717Z",
           "done": "Starting work.",
-          "remaining": "TBD"
+          "remaining": null
+        },
+        {
+          "session": "2026-12-02T12:16:55.337Z",
+          "done": "Done. Evidence: https://github.com/aione-lab/knowledge-nas/pull/4 — CI 46879041742 success: av-scan-test 12/12 (EICAR attachment -> exit 2 + webhook alert in 1 cycle), drill + smoke pass",
+          "remaining": null
         }
       ]
     },
