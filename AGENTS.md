@@ -46,6 +46,7 @@ Lưu ý môi trường dev hiện tại:
   Stack local có thể đang chạy sẵn (project `knowledge-hub`) — dùng lại, không `down -v` nếu không cần dữ liệu sạch.
 - GitHub: git push dùng credential helper cấu hình sẵn trong `.git/config`. Lệnh `gh` phải chạy kèm `GH_TOKEN="$(cat ~/.config/arabica-knowledge/gh_token)"` (biến `GH_TOKEN` mặc định trong shell không có quyền ghi repo này).
 - Port local: HTTPS 8443, HTTP 8088 (8080 đã bị chiếm).
+- Hook pre-gate quét **toàn bộ text** của lệnh Bash, kể cả nội dung heredoc: viết/sửa file có chứa `rm`, `branch -D`… bằng tool Write/Edit, không bằng `cat <<EOF`/`python3 - <<EOF`. Trạng thái đầu vào của task (`lah start`) phải chạy **trước** khi viết code (Rule 6) — kể cả khi mới thử nghiệm.
 
 ## Repo & Security Notes
 
