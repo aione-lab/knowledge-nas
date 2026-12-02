@@ -52,7 +52,7 @@
       "type": "infra",
       "priority": "low",
       "complexity": "small",
-      "status": "open",
+      "status": "in-progress",
       "depends_on": [
         "TASK-001",
         "TASK-003",
@@ -60,13 +60,19 @@
         "FEAT-003"
       ],
       "blocks_feature": null,
-      "assigned_session": null,
-      "started": null,
+      "assigned_session": "2026-12-02T13:31:20.297Z",
+      "started": "2026-12-02",
       "completed_session": null,
       "fix_commit": null,
       "evidence": null,
       "notes": "Hoãn 2026-12-02: chờ người cấp Google OAuth client (Internal), subdomain + TLS, VM nội bộ. Dependency TASK-003/TASK-004/FEAT-003 thêm vào để lah run không chọn item này trước. Khi có đủ đầu vào, bỏ các dependency đó.",
-      "work_log": []
+      "work_log": [
+        {
+          "session": "2026-12-02T13:31:20.297Z",
+          "done": "Starting work.",
+          "remaining": "TBD"
+        }
+      ]
     },
     {
       "id": "TASK-003",
