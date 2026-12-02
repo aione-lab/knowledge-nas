@@ -2,16 +2,15 @@
 
 Áp dụng cho: Arabica Knowledge Hub Phase 1 — BookStack v26.09.3 (`deploy/docker-compose.yml`).
 Người thực hiện: IT (quản trị server) + Google Workspace admin.
-Đã đối chiếu với mã nguồn BookStack v26.09.3 trong image đang pin (`app/Config/oidc.php`, `app/Access/RegistrationService.php`). Chưa chạy thử với Google thật — cần OAuth client của công ty.
+Đã đối chiếu với mã nguồn BookStack v26.09.3 trong image đang pin và **đã chạy thật** với Google Workspace công ty (02/12/2026, bản chạy sau nginx — xem `deploy-behind-nginx.md`).
 
 ## 1. Cơ chế
 
 - BookStack dùng **OpenID Connect** với Google (`AUTH_METHOD=oidc`, issuer `https://accounts.google.com`, tự discover endpoint).
 - Lần đầu nhân viên bấm "Đăng nhập với Google", BookStack tự tạo tài khoản và gán **role mặc định khi đăng ký**. Không có form mật khẩu.
 - Định danh người dùng là claim `sub` của Google (ID cố định, không đổi khi đổi tên/email). Không dùng email làm định danh vì email có thể được cấp lại cho người khác.
-- Chặn người ngoài bằng **2 lớp**:
-  1. OAuth app ở chế độ **Internal** → Google chỉ cho tài khoản thuộc Workspace công ty đăng nhập.
-  2. BookStack **Email domain restriction** = domain công ty → BookStack từ chối tạo tài khoản với email domain khác (code kiểm tra ở `RegistrationService::ensureEmailDomainAllowed`, áp dụng cả cho OIDC).
+- Chặn người ngoài bằng OAuth app chế độ **Internal**: Google chỉ cho tài khoản thuộc Workspace công ty đăng nhập.
+- **Không** bật "Email domain restriction" của BookStack khi chưa có SMTP. Trong v26.09.3, có domain restriction là BookStack **bắt buộc xác nhận email** (`EmailConfirmationService::confirmationRequired()` trả `true` khi `registration-restrict` có giá trị, bất kể tùy chọn xác nhận email). User Google mới bị tạo ở trạng thái chưa xác nhận, BookStack gửi mail xác nhận và báo lỗi nếu không có SMTP. Muốn có thêm lớp chặn domain này thì phải cấu hình SMTP trước và chấp nhận mỗi người bấm link xác nhận một lần.
 - Không đồng bộ group từ Google (Google OIDC không trả claim group). Phase 1 không cần vì mọi người cùng một role.
 
 ## 2. Chuẩn bị
@@ -43,42 +42,30 @@ Google chỉ chấp nhận redirect URI dạng `https://` trên domain thật (k
 
 ## 4. IT: bật SSO và tạo admin đầu tiên
 
-Chạy trên server, thư mục repo. Gọi tắt: `dc() { docker compose -f deploy/docker-compose.yml --env-file deploy/.env "$@"; }`
-
-**Bước 4.1 — Bật OIDC ở chế độ đọc thông tin**, để lấy `sub` của người sẽ làm admin. Sửa `deploy/.env`:
+Chạy trên server, trong thư mục bản triển khai. Gọi tắt `dc` là lệnh `docker compose` với đủ các file `-f` của bản đó (xem `deploy-behind-nginx.md`). Lệnh `artisan tinker` phải chạy bằng user `abc` với `HOME=/tmp`, nếu không sẽ lỗi ghi `/root/.config/psysh`:
 
 ```
-AUTH_METHOD=oidc
-OIDC_CLIENT_ID=<client id>
-OIDC_CLIENT_SECRET=<client secret>
-OIDC_DUMP_USER_DETAILS=true
+art() { docker exec -u abc -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp <container-bookstack> php /app/www/artisan "$@"; }
 ```
 
+**Bước 4.1 — Khi còn đăng nhập bằng mật khẩu** (ngay sau khi stack lên, trước khi bật OIDC):
+1. `art bookstack:create-admin --initial --email=<email-break-glass> --name="Break-glass Admin" --password=<mật khẩu mạnh>`. Lệnh này thay tài khoản mặc định `admin@admin.com/password`. Lưu mật khẩu vào password manager.
+2. Đăng nhập bằng tài khoản break-glass, vào **Edit profile → API Tokens** tạo một token có hạn ngắn (ví dụ 14 ngày), lưu vào file quyền 600. Token này dùng để gán quyền admin sau khi bật SSO, vì lúc đó không đăng nhập bằng mật khẩu được nữa.
+3. Tạo role **Nhân viên** (xem mục 4.4) và đặt làm role mặc định.
+
+**Bước 4.2 — Bật OIDC.** Sửa `deploy/.env`: `AUTH_METHOD=oidc`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, rồi `dc up -d bookstack`. Kiểm tra trang `/login` chỉ còn nút Google.
+
+**Bước 4.3 — Gán admin.** Người làm admin đăng nhập Google một lần (được tạo với role mặc định), rồi dùng API token ở 4.1:
+
 ```
-dc up -d bookstack
+curl -H "Authorization: Token <id>:<secret>" https://<domain>/api/users            # tìm id
+curl -H "Authorization: Token <id>:<secret>" -H 'Content-Type: application/json' \
+     -X PUT https://<domain>/api/users/<id> -d '{"roles":[1]}'                    # 1 = Admin
 ```
 
-Khi `OIDC_DUMP_USER_DETAILS=true`, BookStack chỉ hiển thị thông tin claim và **không đăng nhập ai**, nên chưa có rủi ro.
+Xong thì xóa API token (Edit profile của tài khoản break-glass không còn đăng nhập được — xóa từ trang **Users** bằng tài khoản admin mới).
 
-**Bước 4.2** — Người được chọn làm admin mở `https://wiki.<domain>/login`, bấm "Đăng nhập với Google". Trang trả về JSON, ghi lại giá trị `sub` (chuỗi số dài) và `email`. Lặp lại cho admin thứ hai.
-
-**Bước 4.3 — Tắt chế độ đọc**, rồi tạo admin gắn với Google ID. Sửa `deploy/.env` thành `OIDC_DUMP_USER_DETAILS=false`, sau đó:
-
-```
-dc up -d bookstack
-dc exec bookstack php /app/www/artisan bookstack:create-admin \
-  --email="<email admin>" --name="<Họ tên>" --external-auth-id="<sub>"
-```
-
-Lặp lại cho admin thứ hai.
-
-**Bước 4.4** — Admin đăng nhập bằng Google, vào **Settings**:
-
-1. **Roles** → tạo role `Nhân viên` (quyền theo FEAT-001).
-2. **Registration**:
-   - Default user role after registration: `Nhân viên`.
-   - Email domain restriction: `<domain-công-ty>`.
-3. **Users** → xóa tài khoản mặc định `admin@admin.com`. Sau khi bật OIDC, tài khoản này không đăng nhập được nữa, nhưng vẫn nên xóa để không ai dùng lại.
+**Bước 4.4 — Role Nhân viên và role mặc định.** Nếu chưa có role mặc định, user Google mới đăng nhập được nhưng **không có quyền gì** (setting `registration-role` trống → không gán role). Phase 1 tạo role `Nhân viên`: xem/tạo/sửa/xóa toàn bộ shelf, book, chapter, page; tạo/sửa/xóa ảnh, file đính kèm, bình luận; xem revision, export, dùng page template. Không có quyền quản trị, không có `restrictions-manage-*` (Phase 1 không phân quyền theo item), không có `access-api`. Rồi đặt làm role mặc định: **Settings → Registration → Default user role after registration**, hoặc `art tinker --execute="setting()->put('registration-role', '<id role>');"`.
 
 **Bước 4.5 (tùy chọn)** — Bỏ trang đăng nhập trung gian, đi thẳng sang Google: `AUTH_AUTO_INITIATE=true`, rồi `dc up -d bookstack`.
 
