@@ -85,8 +85,12 @@ gzip -dc "$WORK/db.sql.gz" | "${COMPOSE[@]}" exec -T mariadb sh -c \
   'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot --default-character-set=utf8mb4 "$MARIADB_DATABASE"'
 
 log "restoring /config volume"
+# www/themes holds the read-only theme bind mount from the repo (deploy/theme):
+# never wiped, and skipped when extracting (older backups may contain it).
 "${COMPOSE[@]}" run --rm --no-deps -T --entrypoint sh bookstack -c \
-  'find /config -mindepth 1 -maxdepth 1 ! -name log -exec rm -rf {} + && tar -C /config -xzf -' \
+  'find /config -mindepth 1 -maxdepth 1 ! -name log ! -name www -exec rm -rf {} + \
+   && { [ ! -d /config/www ] || find /config/www -mindepth 1 -maxdepth 1 ! -name themes -exec rm -rf {} +; } \
+   && tar -C /config --exclude=./www/themes --exclude="./www/themes/*" -xzf -' \
   < "$WORK/config.tar.gz"
 
 log "starting bookstack"
