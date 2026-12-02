@@ -50,11 +50,14 @@
       "title": "Đăng nhập Google Workspace qua OIDC",
       "description": "AUTH_METHOD=oidc, OIDC_ISSUER=https://accounts.google.com, auto-register, role mặc định Nhân viên; bootstrap 2 admin bằng artisan bookstack:create-admin --external-auth-id; vô hiệu admin mặc định. Cần Google admin tạo OAuth client Internal (việc của người). Spec P1-01. Nghiệm thu: tài khoản công ty vào được, Gmail cá nhân bị chặn, anonymous không xem được trang/file/ảnh.",
       "type": "infra",
-      "priority": "high",
+      "priority": "low",
       "complexity": "small",
       "status": "open",
       "depends_on": [
-        "TASK-001"
+        "TASK-001",
+        "TASK-003",
+        "TASK-004",
+        "FEAT-003"
       ],
       "blocks_feature": null,
       "assigned_session": null,
@@ -62,7 +65,7 @@
       "completed_session": null,
       "fix_commit": null,
       "evidence": null,
-      "notes": null,
+      "notes": "Hoãn 2026-12-02: chờ người cấp Google OAuth client (Internal), subdomain + TLS, VM nội bộ. Dependency TASK-003/TASK-004/FEAT-003 thêm vào để lah run không chọn item này trước. Khi có đủ đầu vào, bỏ các dependency đó.",
       "work_log": []
     },
     {
