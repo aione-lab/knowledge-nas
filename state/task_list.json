@@ -23,20 +23,25 @@
       "type": "infra",
       "priority": "high",
       "complexity": "medium",
-      "status": "in-progress",
+      "status": "done",
       "depends_on": [],
       "blocks_feature": null,
       "assigned_session": "2026-12-02T08:37:16.262Z",
       "started": "2026-12-02",
-      "completed_session": null,
-      "fix_commit": null,
-      "evidence": null,
+      "completed_session": "2026-12-02T08:59:20.103Z",
+      "fix_commit": "3e78575",
+      "evidence": "https://github.com/aione-lab/knowledge-nas/pull/1 (CI run 46846266752: gate + smoke 6/6)",
       "notes": null,
       "work_log": [
         {
           "session": "2026-12-02T08:37:16.263Z",
           "done": "Starting work.",
-          "remaining": "TBD"
+          "remaining": null
+        },
+        {
+          "session": "2026-12-02T08:59:20.103Z",
+          "done": "Done. Evidence: https://github.com/aione-lab/knowledge-nas/pull/1 (CI run 46846266752: gate + smoke 6/6)",
+          "remaining": null
         }
       ]
     },
