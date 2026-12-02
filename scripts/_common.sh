@@ -28,10 +28,11 @@ env_get() {
   printf '%s' "$default"
 }
 
-# docker compose for this stack. KH_COMPOSE_OVERRIDE adds an extra -f file
-# (e.g. the local subnet override kept outside the repo).
+# docker compose for this stack. KH_COMPOSE_OVERRIDE adds extra -f files,
+# separated by ':' (e.g. the local subnet override kept outside the repo).
 COMPOSE=(docker compose -f "$ROOT/deploy/docker-compose.yml")
 if [[ -n "${KH_COMPOSE_OVERRIDE:-}" ]]; then
-  COMPOSE+=(-f "$KH_COMPOSE_OVERRIDE")
+  IFS=: read -r -a _overrides <<<"$KH_COMPOSE_OVERRIDE"
+  for _o in "${_overrides[@]}"; do COMPOSE+=(-f "$_o"); done
 fi
 COMPOSE+=(--env-file "$ENV_FILE")

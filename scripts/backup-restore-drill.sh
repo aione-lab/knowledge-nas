@@ -11,6 +11,8 @@
 set -euo pipefail
 # shellcheck source=scripts/_common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
+# shellcheck source=scripts/_admin_api.sh
+source "$(dirname "${BASH_SOURCE[0]}")/_admin_api.sh"
 
 [[ "${1:-}" == "--destroy-stack-data" ]] || die "usage: backup-restore-drill.sh --destroy-stack-data (wipes all stack data)"
 [[ -f "$ENV_FILE" ]] || die "$ENV_FILE not found"
@@ -30,61 +32,10 @@ FAILED=0
 pass() { echo "PASS  $1"; }
 fail() { echo "FAIL  $1"; FAILED=1; }
 
-wait_healthy() {
-  for _ in $(seq 1 60); do
-    curl -k -s --max-time 10 "$BASE/status" | grep -q '"database":true' && return 0
-    sleep 5
-  done
-  die "BookStack not healthy at $BASE/status"
-}
-
-# form_token URL — CSRF token from a page, using the session cookie jar.
-form_token() {
-  curl -k -s -b "$TMP/jar" -c "$TMP/jar" "$1" \
-    | grep -oE 'name="_token" value="[^"]+"' | head -n 1 | sed -E 's/.*value="([^"]+)"/\1/'
-}
-
-# login — returns 0 when the admin login lands anywhere but /login.
-login() {
-  rm -f "$TMP/jar"
-  local t loc
-  t="$(form_token "$BASE/login")"
-  [[ -n "$t" ]] || return 1
-  loc="$(curl -k -s -b "$TMP/jar" -c "$TMP/jar" -o /dev/null -w '%{redirect_url}' \
-    --data-urlencode "_token=$t" --data-urlencode "email=$ADMIN_EMAIL" --data-urlencode "password=$ADMIN_PASSWORD" \
-    "$BASE/login")"
-  [[ -n "$loc" && "$loc" != */login ]]
-}
-
-api() {  # api METHOD PATH [curl args...]
-  local method="$1" path="$2"; shift 2
-  curl -k -s --fail-with-body -X "$method" -H "Authorization: Token $TOKEN_ID:$TOKEN_SECRET" "$@" "$BASE/api/$path"
-}
-
-json_field() {  # json_field FIELD — first top-level-ish "FIELD": value from stdin
-  grep -oE "\"$1\":(\"[^\"]*\"|[0-9]+)" | head -n 1 | cut -d: -f2- | tr -d '"'
-}
-
 # ---------------------------------------------------------------------------
 wait_healthy
 login || die "cannot log in as $ADMIN_EMAIL — drill needs a fresh stack with AUTH_METHOD=standard"
-
-# API token for the admin user (id 1 on a fresh install).
-t="$(form_token "$BASE/api-tokens/1/create")"
-loc="$(curl -k -s -b "$TMP/jar" -c "$TMP/jar" -o /dev/null -w '%{redirect_url}' \
-  --data-urlencode "_token=$t" --data-urlencode "name=restore-drill" --data-urlencode "expires_at=" \
-  "$BASE/api-tokens/1/create")"
-token_page="$(curl -k -s -b "$TMP/jar" -c "$TMP/jar" "$loc")"
-# input_value NAME — value of <input name="NAME"> (tags span several lines).
-input_value() {
-  tr '\n' ' ' <<<"$token_page" | grep -oE "<input[^>]*name=\"$1\"[^>]*>" | head -n 1 \
-    | grep -oE 'value="[^"]+"' | cut -d'"' -f2
-}
-TOKEN_ID="$(input_value token_id)"
-# The one-time secret is shown in a read-only input without a name attribute.
-TOKEN_SECRET="$(tr '\n' ' ' <<<"$token_page" | grep -oE '<input[^>]*readonly[^>]*>' | grep -v 'name=' | head -n 1 \
-  | grep -oE 'value="[^"]+"' | cut -d'"' -f2)"
-[[ -n "$TOKEN_ID" && -n "$TOKEN_SECRET" ]] || die "could not create an API token"
+create_api_token restore-drill
 
 MARKER="drill-$(openssl rand -hex 8)"
 book_id="$(api POST books -H 'Content-Type: application/json' -d "{\"name\":\"Restore drill $MARKER\"}" | json_field id)"
