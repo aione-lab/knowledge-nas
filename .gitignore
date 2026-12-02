@@ -1,0 +1,23 @@
+# Secrets and local runtime state — never commit
+.env
+deploy/.env
+*.pem
+*.key
+backups/
+*.sql
+*.sql.gz
+*.tar.gz
+*.gpg
+
+# Harness runtime
+.claude/session*.log
+.claude/checkpoints/
+.claude/worktrees/
+.claude/settings.local.json
+state/session-autosave.md
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+session-autosave.md

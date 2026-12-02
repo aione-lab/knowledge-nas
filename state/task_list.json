@@ -1,0 +1,126 @@
+{
+  "_template_version": "1.0.0",
+  "_notes": {
+    "status_values": [
+      "open",
+      "in-progress",
+      "done",
+      "wont-do"
+    ],
+    "priority_values": [
+      "high",
+      "medium",
+      "low"
+    ],
+    "id_format": "TASK-NNN",
+    "evidence_rule": "Tasks cannot move to done without evidence."
+  },
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Repo skeleton + Docker Compose local (proxy TLS, BookStack, MariaDB pinned)",
+      "description": "Tạo deploy/docker-compose.yml, deploy/.env.example, .gitignore, scripts/smoke-test.sh. BookStack + MariaDB + reverse proxy TLS, pin version+digest, volume DB/uploads, STORAGE_TYPE=local_secure_restricted, RECYCLE_BIN_LIFETIME=90, TZ Asia/Ho_Chi_Minh. Chạy được local. Spec: docs/specs/PHASE1.md §4. Nghiệm thu: bash init.sh --verify pass, smoke test trả 200 qua HTTPS.",
+      "type": "infra",
+      "priority": "high",
+      "complexity": "medium",
+      "status": "in-progress",
+      "depends_on": [],
+      "blocks_feature": null,
+      "assigned_session": "2026-12-02T08:37:16.262Z",
+      "started": "2026-12-02",
+      "completed_session": null,
+      "fix_commit": null,
+      "evidence": null,
+      "notes": null,
+      "work_log": [
+        {
+          "session": "2026-12-02T08:37:16.263Z",
+          "done": "Starting work.",
+          "remaining": "TBD"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "Đăng nhập Google Workspace qua OIDC",
+      "description": "AUTH_METHOD=oidc, OIDC_ISSUER=https://accounts.google.com, auto-register, role mặc định Nhân viên; bootstrap 2 admin bằng artisan bookstack:create-admin --external-auth-id; vô hiệu admin mặc định. Cần Google admin tạo OAuth client Internal (việc của người). Spec P1-01. Nghiệm thu: tài khoản công ty vào được, Gmail cá nhân bị chặn, anonymous không xem được trang/file/ảnh.",
+      "type": "infra",
+      "priority": "high",
+      "complexity": "small",
+      "status": "open",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "blocks_feature": null,
+      "assigned_session": null,
+      "started": null,
+      "completed_session": null,
+      "fix_commit": null,
+      "evidence": null,
+      "notes": null,
+      "work_log": []
+    },
+    {
+      "id": "TASK-003",
+      "title": "Backup/restore hằng ngày + diễn tập restore",
+      "description": "scripts/backup.sh: dump MariaDB + nén uploads/config, mã hóa, copy off-host, giữ 30 bản; scripts/restore.sh; cron. Spec §4. Nghiệm thu: restore lên stack sạch, nội dung + file + đăng nhập đúng; ghi thời gian restore.",
+      "type": "infra",
+      "priority": "high",
+      "complexity": "small",
+      "status": "open",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "blocks_feature": null,
+      "assigned_session": null,
+      "started": null,
+      "completed_session": null,
+      "fix_commit": null,
+      "evidence": null,
+      "notes": null,
+      "work_log": []
+    },
+    {
+      "id": "TASK-004",
+      "title": "Quét ClamAV định kỳ thư mục uploads + cảnh báo",
+      "description": "Chờ PO chấp nhận phương án phát hiện sau (spec §5). Container ClamAV quét volume uploads định kỳ, log và cảnh báo khi phát hiện. Nghiệm thu: file EICAR bị phát hiện và cảnh báo trong 1 chu kỳ.",
+      "type": "infra",
+      "priority": "medium",
+      "complexity": "small",
+      "status": "open",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "blocks_feature": null,
+      "assigned_session": null,
+      "started": null,
+      "completed_session": null,
+      "fix_commit": null,
+      "evidence": null,
+      "notes": null,
+      "work_log": []
+    },
+    {
+      "id": "TASK-005",
+      "title": "Runbook vận hành + deploy staging nội bộ + pilot",
+      "description": "docs/runbook-phase1.md: deploy, nâng cấp, offboarding (khóa user + xóa session), backup/restore, khôi phục từ recycle bin. Deploy lên server nội bộ khi IT cấp hạ tầng. Pilot 2-3 dự án, 5-10 người. Không tự deploy production.",
+      "type": "chore",
+      "priority": "medium",
+      "complexity": "small",
+      "status": "open",
+      "depends_on": [
+        "TASK-003",
+        "FEAT-002",
+        "FEAT-003"
+      ],
+      "blocks_feature": null,
+      "assigned_session": null,
+      "started": null,
+      "completed_session": null,
+      "fix_commit": null,
+      "evidence": null,
+      "notes": null,
+      "work_log": []
+    }
+  ]
+}

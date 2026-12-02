@@ -1,0 +1,22 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+      - name: Gate check
+        run: bash init.sh --verify
+      - name: Smoke test (full stack)
+        run: |
+          scripts/init-env.sh
+          docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+          RUN_SMOKE=1 bash init.sh --verify
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs --tail=200
