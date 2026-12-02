@@ -236,7 +236,8 @@ Rules:
 | `state/progress.md` | Session-by-session log |
 | `docs/prompts/` | Role prompt templates |
 | `docs/specs/` | Feature specs — Phase 1: `docs/specs/PHASE1.md` |
-| `docs/guides/` | Hướng dẫn vận hành (SSO Google: `sso-google-workspace.md`, upload file: `upload-file.md`) |
+| `docs/guides/` | Hướng dẫn vận hành (SSO Google: `sso-google-workspace.md`, upload file: `upload-file.md`, nội dung khởi tạo: `noi-dung-khoi-tao.md`) |
 | `deploy/` | Docker Compose, Caddyfile, `.env.example` |
-| `scripts/` | `init-env.sh`, `smoke-test.sh`, `backup.sh`/`restore.sh`/`backup-restore-drill.sh`, `av-scan.sh`/`av-scan-test.sh`, `upload-test.sh`; helper dùng chung `_common.sh`, `_admin_api.sh` |
+| `content/seed/` | Nội dung khởi tạo (FEAT-002): `manifest.json` + Markdown — danh mục, mẫu tài liệu, hướng dẫn, kiến thức viễn thông |
+| `scripts/` | `init-env.sh`, `smoke-test.sh`, `backup.sh`/`restore.sh`/`backup-restore-drill.sh`, `av-scan.sh`/`av-scan-test.sh`, `upload-test.sh`, `apply-branding.sh`, `seed-content.sh` (+`seed_content.py`)/`seed-test.sh`; helper dùng chung `_common.sh`, `_admin_api.sh` |
 | `docs/01_PRD.md` … `docs/11_Research.md` | Thiết kế đầy đủ cho Phase 2+ |
