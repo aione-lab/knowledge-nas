@@ -40,7 +40,10 @@ Quy ước khi làm việc trên stack:
 - Hướng dẫn vận hành viết tiếng Việt trong `docs/guides/`; spec trong `docs/specs/`.
 
 Lưu ý môi trường dev hiện tại:
-- Docker host đã hết dải subnet mặc định → dùng file override khai báo `ipam.config.subnet` cho network `edge` và `data` (để ngoài repo, thêm `-f <override>` khi `up`).
+- Docker host đã hết dải subnet mặc định → luôn thêm override `~/.config/arabica-knowledge/compose.local.yml` (khai báo subnet 10.250.1.0/24 và 10.250.2.0/24, nằm ngoài repo):
+  `docker compose -f deploy/docker-compose.yml -f ~/.config/arabica-knowledge/compose.local.yml --env-file deploy/.env up -d`
+  Stack local có thể đang chạy sẵn (project `knowledge-hub`) — dùng lại, không `down -v` nếu không cần dữ liệu sạch.
+- GitHub: git push dùng credential helper cấu hình sẵn trong `.git/config`. Lệnh `gh` phải chạy kèm `GH_TOKEN="$(cat ~/.config/arabica-knowledge/gh_token)"` (biến `GH_TOKEN` mặc định trong shell không có quyền ghi repo này).
 - Port local: HTTPS 8443, HTTP 8088 (8080 đã bị chiếm).
 
 ## Repo & Security Notes
