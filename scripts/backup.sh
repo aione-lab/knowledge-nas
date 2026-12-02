@@ -5,7 +5,7 @@
 #
 # Produces one encrypted file  $BACKUP_DIR/knowledge-hub-<timestamp>.tar.gpg  containing:
 #   db.sql.gz      mariadb-dump of the BookStack database
-#   config.tar.gz  BookStack /config volume (uploads, files, images, themes, keys), logs excluded
+#   config.tar.gz  BookStack /config volume (uploads, files, images, keys); logs and www/themes (from repo) excluded
 #   app.env        copy of deploy/.env (APP_KEY is required to read encrypted DB fields)
 #   MANIFEST       timestamp, image versions, sha256 of the parts
 # then verifies it decrypts, copies it to $BACKUP_OFFHOST and keeps the newest $BACKUP_KEEP.
@@ -81,6 +81,7 @@ log "archiving BookStack /config volume"
 # and would make tar fail) and regenerable cache / compiled views.
 "${COMPOSE[@]}" exec -T bookstack tar -C /config --numeric-owner \
   --exclude=./log --exclude=./www/framework/sessions --exclude=./www/framework/cache --exclude=./www/framework/views \
+  --exclude=./www/themes \
   -czf - . > "$WORK/config.tar.gz"
 gzip -t "$WORK/config.tar.gz" || die "config archive corrupt"
 
