@@ -12,7 +12,8 @@ die() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: $*" >&2; exit "${2:-1}"; }
 # deploy/.env is parsed, never sourced: values may contain shell metacharacters.
 env_get() {
   local key="$1" default="${2:-}" val
-  if [[ -n "${!key:-}" ]]; then
+  # Set in the environment (even to empty) wins over deploy/.env.
+  if [[ -v $key ]]; then
     printf '%s' "${!key}"
     return
   fi

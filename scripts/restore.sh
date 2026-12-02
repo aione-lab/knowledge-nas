@@ -32,6 +32,12 @@ PASS_FILE="$(env_get BACKUP_PASSPHRASE_FILE /etc/knowledge-hub/backup-passphrase
 command -v gpg >/dev/null || die "gpg is required"
 
 umask 077
+# Same lock as backup.sh: a nightly backup must not run in the middle of a restore.
+BACKUP_DIR="$(env_get BACKUP_DIR /var/backups/knowledge-hub)"
+mkdir -p "$BACKUP_DIR"
+exec 9>"$BACKUP_DIR/.backup.lock"
+flock -n 9 || die "a backup is running — retry when it finishes"
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 START=$SECONDS
@@ -57,6 +63,14 @@ if [[ "$old_key" != "$cur_key" ]]; then
   mv "$ENV_FILE.tmp" "$ENV_FILE"
   log "APP_KEY in $ENV_FILE replaced with the backup's key (previous file: $saved)"
 fi
+
+# From here on a failure leaves the stack partly restored.
+half_done() {
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: restore failed part-way — database and/or /config are incomplete and BookStack may be stopped." >&2
+  echo "  Fix the cause and re-run: $0 $FILE --yes" >&2
+  if [[ -n "${saved:-}" ]]; then echo "  deploy/.env before restore: $saved" >&2; fi
+}
+trap half_done ERR
 
 log "starting mariadb, stopping bookstack"
 "${COMPOSE[@]}" up -d --wait mariadb

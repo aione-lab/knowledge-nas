@@ -100,10 +100,14 @@ img_url="$(json_field url <<<"$img_json" | sed 's#\\/#/#g')"
 echo "seeded book=$book_id page=$page_id attachment=$att_id image=$img_url"
 
 # ---------------------------------------------------------------------------
+# Leftovers of a killed earlier run must be cleaned up by the next backup.
+mkdir -p "$BACKUP_DIR/.work-stale" && touch -d '2 hours ago' "$BACKUP_DIR/.work-stale"
 "$ROOT/scripts/backup.sh" --local-only
+if [[ -e "$BACKUP_DIR/.work-stale" ]]; then fail "stale work dir not removed"; else pass "stale work dir removed"; fi
+if find "$BACKUP_DIR" -maxdepth 1 -name '*.partial' | grep -q .; then fail "partial file left behind"; else pass "no partial file left"; fi
 backup_file="$(find "$BACKUP_DIR" -maxdepth 1 -name 'knowledge-hub-*.tar.gpg' | sort | tail -n 1)"
 [[ -n "$backup_file" ]] || die "backup.sh produced no file"
-original_key="$(grep -E '^APP_KEY=' "$ENV_FILE" | cut -d= -f2-)"
+original_key="$(grep -E '^APP_KEY=' "$ENV_FILE" | tail -n 1 | cut -d= -f2-)"
 
 # Negative cases — each must fail before touching the stack.
 rc=0; BACKUP_OFFHOST="" "$ROOT/scripts/backup.sh" >/dev/null 2>&1 || rc=$?
@@ -134,7 +138,7 @@ restore_secs=$((SECONDS - restore_start))
 rm -f "$ENV_FILE".pre-restore-*
 
 # ---------------------------------------------------------------------------
-if [[ "$(grep -E '^APP_KEY=' "$ENV_FILE" | cut -d= -f2-)" == "$original_key" ]]; then
+if [[ "$(grep -E '^APP_KEY=' "$ENV_FILE" | tail -n 1 | cut -d= -f2-)" == "$original_key" ]]; then
   pass "APP_KEY restored from backup"
 else
   fail "APP_KEY not restored"

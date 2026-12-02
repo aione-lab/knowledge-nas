@@ -35,6 +35,9 @@ KEEP="$(env_get BACKUP_KEEP 30)"
 [[ -r "$PASS_FILE" ]] || die "passphrase file $PASS_FILE not readable (see docs/guides/backup-restore.md)"
 [[ -s "$PASS_FILE" ]] || die "passphrase file $PASS_FILE is empty"
 command -v gpg >/dev/null || die "gpg is required"
+if [[ "$OFFHOST" == *:* && "$LOCAL_ONLY" -eq 0 ]]; then
+  command -v rsync >/dev/null || die "rsync is required for BACKUP_OFFHOST=$OFFHOST"
+fi
 
 umask 077
 mkdir -p "$BACKUP_DIR"
@@ -49,8 +52,19 @@ done
 
 STAMP="$(date '+%Y%m%dT%H%M%S')"
 NAME="knowledge-hub-$STAMP"
+# Leftovers of a killed run (power loss, SIGKILL): .work-* holds an
+# unencrypted dump and .env, *.partial is an incomplete backup.
+while IFS= read -r -d '' stale; do
+  rm -rf -- "$stale"; log "removed stale $stale"
+done < <(find "$BACKUP_DIR" -maxdepth 1 -mmin +60 \( -name '.work-*' -o -name 'knowledge-hub-*.tar.gpg.partial' \) -print0)
 WORK="$(mktemp -d "$BACKUP_DIR/.work-XXXXXX")"
-trap 'rm -rf "$WORK"' EXIT
+OUT="$BACKUP_DIR/$NAME.tar.gpg"
+NAS_PARTIAL=""
+cleanup() {
+  rm -rf -- "$WORK" "$OUT.partial"
+  if [[ -n "$NAS_PARTIAL" ]]; then rm -f -- "$NAS_PARTIAL"; fi
+}
+trap cleanup EXIT
 START=$SECONDS
 
 log "dumping database"
@@ -63,7 +77,11 @@ log "dumping database"
 gzip -dc "$WORK/db.sql.gz" | tail -n 1 | grep -q '^-- Dump completed' || die "database dump incomplete"
 
 log "archiving BookStack /config volume"
-"${COMPOSE[@]}" exec -T bookstack tar -C /config --numeric-owner --exclude=./log -czf - . > "$WORK/config.tar.gz"
+# Excluded: logs, Laravel sessions (live login sessions; files vanish under GC
+# and would make tar fail) and regenerable cache / compiled views.
+"${COMPOSE[@]}" exec -T bookstack tar -C /config --numeric-owner \
+  --exclude=./log --exclude=./www/framework/sessions --exclude=./www/framework/cache --exclude=./www/framework/views \
+  -czf - . > "$WORK/config.tar.gz"
 gzip -t "$WORK/config.tar.gz" || die "config archive corrupt"
 
 cp "$ENV_FILE" "$WORK/app.env"
@@ -76,7 +94,6 @@ cp "$ENV_FILE" "$WORK/app.env"
 } > "$WORK/MANIFEST"
 
 log "encrypting"
-OUT="$BACKUP_DIR/$NAME.tar.gpg"
 tar -C "$WORK" -cf - MANIFEST db.sql.gz config.tar.gz app.env \
   | gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file "$PASS_FILE" \
         --symmetric --cipher-algo AES256 --compress-algo none -o "$OUT.partial"
@@ -109,13 +126,16 @@ fi
 if [[ "$OFFHOST" == *:* ]]; then
   # rsync over SSH (user@host:/path/). Retention on the remote side is managed there.
   log "copying to $OFFHOST"
-  rsync -a --partial-dir=.rsync-partial "$OUT" "${OFFHOST%/}/"
+  rsync -a --timeout=300 --partial-dir=.rsync-partial -e 'ssh -o BatchMode=yes -o ConnectTimeout=30' \
+    "$OUT" "${OFFHOST%/}/"
 else
   # Mounted directory (NAS share). Same retention as local.
   [[ -d "$OFFHOST" ]] || die "off-host directory $OFFHOST does not exist (not mounted?)"
   log "copying to $OFFHOST"
-  cp "$OUT" "$OFFHOST/$NAME.tar.gpg.partial"
-  mv "$OFFHOST/$NAME.tar.gpg.partial" "$OFFHOST/$NAME.tar.gpg"
+  NAS_PARTIAL="$OFFHOST/$NAME.tar.gpg.partial"
+  cp "$OUT" "$NAS_PARTIAL"
+  mv "$NAS_PARTIAL" "$OFFHOST/$NAME.tar.gpg"
+  NAS_PARTIAL=""
   prune "$OFFHOST"
 fi
 
