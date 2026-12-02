@@ -65,6 +65,7 @@ install_deps() {
   fi
   if command -v curl >/dev/null; then ok "curl available"; else fail "curl is required (smoke test)"; fi
   if command -v openssl >/dev/null; then ok "openssl available"; else fail "openssl is required (scripts/init-env.sh)"; fi
+  if command -v gpg >/dev/null; then ok "gpg available"; else fail "gpg is required (scripts/backup.sh, restore.sh)"; fi
 }
 
 # ---------------------------------------------------------------------------
