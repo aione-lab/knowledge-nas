@@ -24,6 +24,8 @@ jobs:
           RUN_SMOKE=1 bash init.sh --verify
       - name: Upload limits and private files acceptance (FEAT-003)
         run: scripts/upload-test.sh
+      - name: Seed content acceptance (FEAT-002)
+        run: scripts/seed-test.sh
       - name: Malware scan acceptance (TASK-004)
         run: scripts/av-scan-test.sh
       - name: Backup/restore drill (TASK-003)

@@ -1,0 +1,64 @@
+{
+  "_comment": "Cấu trúc ban đầu của Knowledge Hub (FEAT-002). scripts/seed-content.sh đọc file này và tạo qua BookStack API những gì còn thiếu. Tên là khóa: đã có thì bỏ qua (trừ khi chạy --update).",
+  "shelves": [
+    {
+      "name": "Sản phẩm",
+      "description": "Dịch vụ, sản phẩm Arabica cung cấp cho nhà mạng và đối tác (ví dụ Airtime Credit, SmartSMS, MMS, Voice Message). Mỗi sản phẩm là một dự án.",
+      "books": []
+    },
+    {
+      "name": "Hệ thống",
+      "description": "Các hệ thống kỹ thuật, nền tảng, gateway (ví dụ SMS Gateway, USSD Gateway, OTA). Mỗi hệ thống là một dự án.",
+      "books": []
+    },
+    {
+      "name": "Triển khai",
+      "description": "Triển khai theo nhà mạng, đối tác, thị trường. Mỗi lần triển khai là một dự án: môi trường, tích hợp, UAT, vận hành.",
+      "books": []
+    },
+    {
+      "name": "Phòng ban",
+      "description": "Quy trình, biểu mẫu, tài liệu nội bộ của từng phòng ban. Mỗi phòng ban là một dự án.",
+      "books": []
+    },
+    {
+      "name": "Công ty",
+      "description": "Hướng dẫn sử dụng, quy chế, mẫu tài liệu và kiến thức chung cho toàn công ty.",
+      "books": ["Hướng dẫn sử dụng Knowledge Hub", "Mẫu tài liệu", "Kiến thức nền viễn thông"]
+    }
+  ],
+  "books": [
+    {
+      "name": "Hướng dẫn sử dụng Knowledge Hub",
+      "description": "Trang chủ, quy chế lưu trữ và cách tạo dự án, tài liệu.",
+      "tags": [{"name": "loai", "value": "huong-dan"}],
+      "pages": [
+        {"name": "Trang chủ", "file": "huong-dan/trang-chu.md", "homepage": true},
+        {"name": "Cách tạo dự án và tài liệu", "file": "huong-dan/cach-tao-du-an.md"}
+      ]
+    },
+    {
+      "name": "Mẫu tài liệu",
+      "description": "Các mẫu dùng khi tạo tài liệu mới. Chọn làm \"Mẫu tài liệu mặc định\" của dự án, hoặc chèn từ thanh bên trình soạn thảo.",
+      "tags": [{"name": "loai", "value": "mau"}],
+      "pages": [
+        {"name": "Mẫu: Tổng quan dự án", "file": "mau/tong-quan-du-an.md", "template": true},
+        {"name": "Mẫu: Kiến trúc hệ thống", "file": "mau/kien-truc-he-thong.md", "template": true},
+        {"name": "Mẫu: Runbook vận hành", "file": "mau/runbook-van-hanh.md", "template": true},
+        {"name": "Mẫu: Repository & Git", "file": "mau/repository-git.md", "template": true}
+      ]
+    },
+    {
+      "name": "Kiến thức nền viễn thông",
+      "description": "Nhập môn mạng di động cho người mới: kiến trúc mạng, thành phần, dịch vụ VAS, tính cước, thuật ngữ và từ viết tắt (MO, MT, OCS, BCCS, CC…).",
+      "tags": [{"name": "loai", "value": "kien-thuc"}],
+      "pages": [
+        {"name": "Tổng quan mạng di động", "file": "vien-thong/01-tong-quan-mang-di-dong.md"},
+        {"name": "Thành phần mạng vô tuyến và mạng lõi", "file": "vien-thong/02-thanh-phan-mang-loi.md"},
+        {"name": "Dịch vụ giá trị gia tăng (VAS)", "file": "vien-thong/03-dich-vu-vas.md"},
+        {"name": "Tính cước, OCS và BSS", "file": "vien-thong/04-tinh-cuoc-ocs-bss.md"},
+        {"name": "Thuật ngữ & từ viết tắt", "file": "vien-thong/05-thuat-ngu-viet-tat.md"}
+      ]
+    }
+  ]
+}
