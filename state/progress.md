@@ -2,23 +2,25 @@
 
 ## Latest Session
 
-**Date:** 2026-12-02T12:20Z
+**Date:** 2026-12-02T12:35Z
 **Verify:** PASS
-**Detail:** TASK-004 done — PR #4 merged (3c03faa), CI gate + smoke + av-scan-test 12/12 + drill pass
+**Detail:** FEAT-003 done — PR #6 merged (ca1dd59), CI gate + smoke + upload-test 12/12 + av-scan-test + drill pass
 
 ### Handoff
 
-TASK-004 xong (PR https://github.com/aione-lab/knowledge-nas/pull/4): service `clamav` (clamd + freshclam, `clamav/clamav:1.5.5` pin digest, không mount dữ liệu BookStack) + client one-shot `clamav-scan` (profile `tools`, mount read-only `www/files|images|uploads`, chạy bằng PUID, network internal `scan`). `scripts/av-scan.sh` quét, kiểm tuổi chữ ký, tra attachment/ảnh + người upload (SELECT chỉ đọc, path whitelist), cảnh báo stderr/syslog/webhook `AV_ALERT_WEBHOOK`; `--self-test` dùng EICAR. Exit 0 sạch / 1 lỗi (vẫn cảnh báo) / 2 nhiễm. Nghiệm thu tự động `scripts/av-scan-test.sh` trên CI (chạy trước drill). Helper login/API token tách ra `scripts/_admin_api.sh`; `KH_COMPOSE_OVERRIDE` nhận nhiều file cách nhau bằng `:`. Hướng dẫn `docs/guides/malware-scan.md`.
-Local: override `~/.config/arabica-knowledge/compose.local.yml` đã thêm subnet 10.250.3.0/24 (`av`), 10.250.4.0/24 (`scan`); service `clamav` đang chạy trong stack `knowledge-hub`. Drill local trên project riêng (TASK-003) giờ cần thêm 2 subnet cho `av`/`scan` trong override của nó.
-Việc của người: PO chấp nhận phương án "phát hiện sau" (spec §5 vẫn ghi "cần PO chấp nhận"); tạo webhook Google Chat cho admin; cài cron (mỗi giờ + self-test thứ Hai) trên server; host cần thêm ~1,5 GB RAM và outbound tới `database.clamav.net`. Từ TASK-003: cấp `BACKUP_OFFHOST`, lưu passphrase, diễn tập restore trên staging.
-Tiếp theo theo queue: FEAT-003 (upload file an toàn, chỉ phụ thuộc TASK-001 — đã xong). FEAT-001 chờ TASK-002 (BLOCKED: OAuth client Google + hạ tầng); FEAT-002 chờ FEAT-001; TASK-005 chờ FEAT-002/FEAT-003.
-Dọn dẹp còn lại: nhánh local `task/TASK-003`, `task/TASK-004` chưa xóa (hook chặn force-delete nhánh; nội dung đã squash-merge vào main) — người dùng có thể xóa tay.
+FEAT-003 xong (PR https://github.com/aione-lab/knowledge-nas/pull/6): Caddy `request_body max_size {$PROXY_MAX_BODY:55MB}` (biến mới trong compose + `.env.example`) trả 413 trước khi tới PHP; BookStack vẫn trả 422 cho file > `FILE_UPLOAD_SIZE_LIMIT` (50 → 51.200.000 byte vì BookStack đếm KiB); PHP trong image 100M, không sửa. `STORAGE_TYPE=local_secure_restricted` đã có từ TASK-001. Nghiệm thu tự động `scripts/upload-test.sh` (CI, sau smoke): upload/tải đúng byte khi đăng nhập, sát/vượt giới hạn, 413 ở proxy, ảnh gallery, ẩn danh bị chặn (attachment/ảnh → /login, API 401), đường dẫn trên đĩa không bị phục vụ, `www/uploads` public trống. Hướng dẫn `docs/guides/upload-file.md` (có bước kiểm tay trên staging sau khi bật SSO).
+Local: proxy trong stack `knowledge-hub` đã tạo lại với Caddyfile mới; mỗi lần chạy upload-test để lại 1 book trong recycle bin + 1 API token `upload-test` (giống av-scan-test).
+Queue còn lại đều chờ việc của người: TASK-002 (OIDC Google) chờ OAuth client Internal + subdomain/TLS + VM — mọi dependency kỹ thuật (TASK-001/003/004, FEAT-003) đã xong, có thể bỏ khỏi `depends_on` khi có đầu vào; FEAT-001 chờ TASK-002; FEAT-002 chờ FEAT-001; TASK-005 chờ FEAT-002.
+Việc của người (tồn từ trước): PO chấp nhận phương án quét malware "phát hiện sau"; webhook Google Chat; cron av-scan + backup trên server; `BACKUP_OFFHOST`, passphrase, diễn tập restore staging; OAuth client Google + hạ tầng cho TASK-002.
+Dọn dẹp: nhánh local `task/TASK-003`, `task/TASK-004`, `feat/FEAT-003` đã squash-merge nhưng chưa xóa (hook chặn xóa nhánh) — người dùng xóa tay.
 Git: push/PR dùng token repo-local tại `~/.config/arabica-knowledge/gh_token` (với gh: `GH_TOKEN="$(cat ~/.config/arabica-knowledge/gh_token)" gh ...`).
 
 ---
 
 ## History
 
+- 2026-12-02T12:35Z — PASS — FEAT-003 upload file an toàn (PR #6)
+- 2026-12-02T12:20Z — PASS
 - 2026-12-02T12:20Z — PASS — TASK-004 ClamAV quét uploads + cảnh báo (PR #4)
 - 2026-12-02T12:00Z — PASS
 - 2026-12-02T12:00Z — PASS — TASK-003 backup/restore + drill (PR #3)

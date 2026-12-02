@@ -58,12 +58,12 @@
         "Nhân viên:tải file về"
       ],
       "complexity": "small",
-      "status": "planned",
+      "status": "done",
       "layer": "Full-stack",
       "dependencies": [
         "TASK-001"
       ],
-      "evidence": null,
+      "evidence": "https://github.com/aione-lab/knowledge-nas/pull/6",
       "created": "2026-12-02",
       "updated": "2026-12-02"
     }
