@@ -111,6 +111,13 @@ check_project() {
     else
       fail "docker compose config invalid"
     fi
+    if [[ -f deploy/compose.behind-proxy.yml ]]; then
+      if docker compose -f deploy/docker-compose.yml -f deploy/compose.behind-proxy.yml --env-file deploy/.env.example config -q; then
+        ok "behind-proxy overlay config valid"
+      else
+        fail "behind-proxy overlay config invalid"
+      fi
+    fi
     if grep -nE '^\s*image:' deploy/docker-compose.yml | grep -vE ':[0-9A-Za-z._-]+@sha256:[0-9a-f]{64}' | grep -E '.'; then
       fail "Every image must be pinned to a version and digest (no :latest)"
     else

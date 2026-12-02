@@ -1,0 +1,32 @@
+# Caddyfile for running behind a host reverse proxy (e.g. nginx) that already
+# terminates TLS. Used by deploy/compose.behind-proxy.yml. Caddy serves plain
+# HTTP on :80 inside the container; the host publishes it on 127.0.0.1 only.
+{
+	admin off
+	auto_https off
+	servers {
+		# Trust X-Forwarded-* from the host proxy (reaches Caddy via the docker
+		# bridge gateway, a private address). Caddy is never published publicly.
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	# Same cap as deploy/Caddyfile (FEAT-003). Keep the host proxy's own body
+	# limit (nginx client_max_body_size) at or above this value.
+	request_body {
+		max_size {$PROXY_MAX_BODY:55MB}
+	}
+
+	reverse_proxy bookstack:80
+}
