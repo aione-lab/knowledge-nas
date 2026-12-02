@@ -57,23 +57,14 @@ check_parent_sync() {
 # Called by both --install mode and full check_project
 # ---------------------------------------------------------------------------
 install_deps() {
-  # ── Node / npm ────────────────────────────────────────────────────────────
-  # info "Installing dependencies..."
-  # if (cd <your-package-dir> && npm ci --silent); then ok "Dependencies installed"
-  # else fail "npm ci failed"; fi
-
-  # ── Python / pip ─────────────────────────────────────────────────────────
-  # info "Installing dependencies..."
-  # if pip install -r requirements.txt -q; then ok "Dependencies installed"
-  # else fail "pip install failed"; fi
-
-  # ── Go ────────────────────────────────────────────────────────────────────
-  # info "Fetching modules..."
-  # if go mod download; then ok "Modules fetched"
-  # else fail "go mod download failed"; fi
-
-  # ── Default ───────────────────────────────────────────────────────────────
-  ok "No dependency install configured — uncomment a stack block above or add your own"
+  # Phase 1 has no app code to build — the "dependencies" are the container tools.
+  if command -v docker >/dev/null && docker compose version >/dev/null 2>&1; then
+    ok "docker + compose available ($(docker compose version --short))"
+  else
+    fail "docker and the compose plugin are required"
+  fi
+  if command -v curl >/dev/null; then ok "curl available"; else fail "curl is required (smoke test)"; fi
+  if command -v openssl >/dev/null; then ok "openssl available"; else fail "openssl is required (scripts/init-env.sh)"; fi
 }
 
 # ---------------------------------------------------------------------------
@@ -131,11 +122,19 @@ check_project() {
   if compgen -G "scripts/*.sh" >/dev/null; then
     if command -v shellcheck >/dev/null; then
       if shellcheck scripts/*.sh; then ok "shellcheck passed"; else fail "shellcheck failed"; fi
+    elif command -v docker >/dev/null; then
+      # Fallback: run shellcheck from its container when not installed on the host.
+      if docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.10.0@sha256:2097951f02e735b613f4a34de20c40f937a6c8f18ecb170612c88c34517221fb scripts/*.sh; then
+        ok "shellcheck passed (container)"
+      else
+        fail "shellcheck failed"
+      fi
     else
-      warn "shellcheck not installed — skipped"
+      warn "shellcheck not available — skipped"
     fi
   fi
 
+  # Smoke test needs a running stack: RUN_SMOKE=1 bash init.sh --verify
   if [[ -x scripts/smoke-test.sh ]] && [[ "${RUN_SMOKE:-0}" == "1" ]]; then
     info "Running smoke test against running stack..."
     if scripts/smoke-test.sh; then ok "Smoke test passed"; else fail "Smoke test failed"; fi

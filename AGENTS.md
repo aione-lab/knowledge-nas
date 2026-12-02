@@ -14,6 +14,42 @@ Ràng buộc bắt buộc (mọi phase):
 - Không tự deploy production, không cấp quyền thật, không tạo OAuth client thật — đó là việc của người.
 - Không đánh dấu test pass nếu chưa chạy; blocker phải ghi rõ vào `state/progress.md`.
 
+## Stack & Commands (Phase 1)
+
+Không có code ứng dụng; "sản phẩm" là cấu hình BookStack + hạ tầng.
+
+| Thành phần | Phiên bản (pin digest trong `deploy/docker-compose.yml`) |
+|---|---|
+| BookStack | v26.09.3 — image `lscr.io/linuxserver/bookstack:v26.09.3-ls302` (BookStack không có image chính thức) |
+| MariaDB | 11.4.14 (LTS) |
+| Caddy (TLS proxy) | 2.11.9 |
+
+```bash
+scripts/init-env.sh                                                   # tạo deploy/.env (secret ngẫu nhiên, mode 600)
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+bash init.sh --verify                                                 # gate: tools, .env không bị track, compose hợp lệ, image pin, shellcheck
+RUN_SMOKE=1 bash init.sh --verify                                     # + smoke test vào stack đang chạy
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec bookstack php /app/www/artisan <lệnh>
+```
+
+Quy ước khi làm việc trên stack:
+- Cấu hình BookStack **chỉ** qua biến môi trường trong compose/`.env.example`, UI Settings hoặc REST API. Mọi biến mới phải thêm vào cả `deploy/docker-compose.yml` lẫn `deploy/.env.example` kèm comment.
+- Trước khi dùng một biến env hay lệnh artisan, kiểm tra trong chính image đang pin (`app/Config/*.php`, `php artisan list bookstack`) — không đoán theo tài liệu trên mạng hay theo bản khác.
+- Nâng version image = một task riêng: đọc release notes/CVE, cập nhật tag + digest, chạy lại smoke, ghi vào PR.
+- Mỗi tiêu chí nghiệm thu kiểm được bằng HTTP thì thêm vào `scripts/smoke-test.sh`; cái cần trình duyệt/Google thật thì ghi bước kiểm tay vào hướng dẫn trong `docs/guides/`.
+- Hướng dẫn vận hành viết tiếng Việt trong `docs/guides/`; spec trong `docs/specs/`.
+
+Lưu ý môi trường dev hiện tại:
+- Docker host đã hết dải subnet mặc định → dùng file override khai báo `ipam.config.subnet` cho network `edge` và `data` (để ngoài repo, thêm `-f <override>` khi `up`).
+- Port local: HTTPS 8443, HTTP 8088 (8080 đã bị chiếm).
+
+## Repo & Security Notes
+
+- Remote: `https://github.com/aione-lab/knowledge-nas` — **đang PUBLIC**. Không commit dữ liệu thật, tài liệu khách hàng, email/tên nhân sự, domain nội bộ thật, secret, Client ID/Secret Google. Dùng placeholder (`<domain-công-ty>`).
+- `deploy/.env` và `.claude/settings.local.json` nằm trong `.gitignore`; gate fail nếu `.env` bị track.
+- Push/tạo PR có thể bị chặn bởi permission của Claude Code. Khi bị chặn: không tìm cách lách, ghi blocker vào `state/progress.md` và báo người dùng tự push hoặc cấp quyền.
+- Việc của người, agent không tự làm: tạo OAuth client Google, cấp/thu quyền thật, deploy production, đổi visibility repo.
+
 ## Quick Start — Read These First
 
 | Priority | File | Why |
@@ -194,4 +230,8 @@ Rules:
 | `state/task_list.json` | Task registry |
 | `state/progress.md` | Session-by-session log |
 | `docs/prompts/` | Role prompt templates |
-| `docs/specs/` | Feature specs |
+| `docs/specs/` | Feature specs — Phase 1: `docs/specs/PHASE1.md` |
+| `docs/guides/` | Hướng dẫn vận hành (SSO Google: `sso-google-workspace.md`) |
+| `deploy/` | Docker Compose, Caddyfile, `.env.example` |
+| `scripts/` | `init-env.sh`, `smoke-test.sh` (sau này: backup/restore) |
+| `docs/01_PRD.md` … `docs/11_Research.md` | Thiết kế đầy đủ cho Phase 2+ |
