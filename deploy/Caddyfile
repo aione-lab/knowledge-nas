@@ -1,0 +1,19 @@
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	tls {$CADDY_TLS}
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	reverse_proxy bookstack:80
+}

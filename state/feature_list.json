@@ -1,0 +1,71 @@
+{
+  "_template_version": "1.0.0",
+  "_notes": {
+    "status_values": [
+      "planned",
+      "in-progress",
+      "done",
+      "blocked"
+    ],
+    "id_format": "FEAT-NNN",
+    "dependency_rule": "A feature in dependencies must be done before this feature can be in-progress.",
+    "use_cases_rule": "use_cases lists actor:goal bullets — who can do what. Full Given/When/Then lives in docs/specs/FEAT-NNN.md."
+  },
+  "features": [
+    {
+      "id": "FEAT-001",
+      "name": "Role Nhân viên toàn quyền nội dung",
+      "description": "Role mặc định: xem/tạo/sửa/xóa Shelf, Book, Chapter, Page, Attachment, dùng page template; không quản trị user/role/setting/recycle bin. Spec D3, §3. Nghiệm thu: user thường CRUD được mọi nội dung, không vào được trang Settings/Users/Recycle bin.",
+      "use_cases": [
+        "Nhân viên:tạo sửa xóa tài liệu",
+        "Admin:quản trị hệ thống"
+      ],
+      "complexity": "small",
+      "status": "planned",
+      "layer": "Full-stack",
+      "dependencies": [
+        "TASK-002"
+      ],
+      "evidence": null,
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
+    },
+    {
+      "id": "FEAT-002",
+      "name": "Dự án, template tài liệu và Git link",
+      "description": "Shelf Sản phẩm/Hệ thống/Triển khai/Phòng ban/Công ty; page template Dự án (Tổng quan, Kiến trúc, Vận hành, Repository); quy ước tag git=URL repo trên Book; trang chủ hiển thị hướng dẫn + quy chế D4 cấm tài liệu nhạy cảm. Spec P1-02, P1-03, P1-05, P1-06, P1-07. Nghiệm thu: tạo dự án theo hướng dẫn, tìm [git] ra danh sách repo, nháp chỉ tác giả thấy.",
+      "use_cases": [
+        "Nhân viên:tạo dự án mới",
+        "Nhân viên:lưu Git link dự án",
+        "Nhân viên:đọc tài liệu đã publish"
+      ],
+      "complexity": "small",
+      "status": "planned",
+      "layer": "Full-stack",
+      "dependencies": [
+        "FEAT-001"
+      ],
+      "evidence": null,
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
+    },
+    {
+      "id": "FEAT-003",
+      "name": "Upload file đính kèm an toàn",
+      "description": "Giới hạn dung lượng (FILE_UPLOAD_SIZE_LIMIT, PHP/proxy body size = 50MB), storage private, link trực tiếp file/ảnh yêu cầu đăng nhập. Spec P1-04. Nghiệm thu: upload/tải được khi đăng nhập; file >50MB bị từ chối; URL file/ảnh trả lỗi khi chưa đăng nhập.",
+      "use_cases": [
+        "Nhân viên:upload file liên quan dự án",
+        "Nhân viên:tải file về"
+      ],
+      "complexity": "small",
+      "status": "planned",
+      "layer": "Full-stack",
+      "dependencies": [
+        "TASK-001"
+      ],
+      "evidence": null,
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+# Arabica Knowledge Hub — Phase 1 (spec: docs/specs/PHASE1.md §4)
+# Single host: Caddy (TLS) -> BookStack -> MariaDB. Only the proxy publishes ports.
+# Images are pinned to version + digest. Upgrade only via a reviewed PR (see AGENTS.md).
+name: knowledge-hub
+
+services:
+  proxy:
+    image: caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+    restart: unless-stopped
+    depends_on:
+      bookstack:
+        condition: service_started
+    ports:
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTP_PORT:-80}:80"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS}
+      CADDY_TLS: ${CADDY_TLS:-internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+
+  bookstack:
+    image: lscr.io/linuxserver/bookstack:v26.09.3-ls302@sha256:b78cfdc9035b4edc0195901fdf655591ddfce7245ebd5e282af5fdbef2fe1220
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      APP_URL: ${APP_URL:?set APP_URL}
+      APP_KEY: ${APP_KEY:?set APP_KEY}
+      APP_LANG: ${APP_LANG:-vi}
+      # Only the proxy can reach this container (no published port).
+      APP_PROXIES: "*"
+      DB_HOST: mariadb
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:-bookstack}
+      DB_USERNAME: ${DB_USERNAME:-bookstack}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      # Images/attachments served only through BookStack's permission layer.
+      STORAGE_TYPE: local_secure_restricted
+      FILE_UPLOAD_SIZE_LIMIT: ${FILE_UPLOAD_SIZE_LIMIT:-50}
+      RECYCLE_BIN_LIFETIME: ${RECYCLE_BIN_LIFETIME:-90}
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-120}
+      # SSO — Google Workspace via OIDC (docs/guides/sso-google-workspace.md).
+      # Stays "standard" until the Google OAuth client exists.
+      AUTH_METHOD: ${AUTH_METHOD:-standard}
+      AUTH_AUTO_INITIATE: ${AUTH_AUTO_INITIATE:-false}
+      OIDC_NAME: ${OIDC_NAME:-Google}
+      OIDC_DISPLAY_NAME_CLAIMS: name
+      OIDC_EXTERNAL_ID_CLAIM: sub
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_ISSUER: https://accounts.google.com
+      OIDC_ISSUER_DISCOVER: "true"
+      OIDC_END_SESSION_ENDPOINT: "false"
+      OIDC_DUMP_USER_DETAILS: ${OIDC_DUMP_USER_DETAILS:-false}
+    volumes:
+      - bookstack_config:/config
+    networks: [edge, data]
+
+  mariadb:
+    image: mariadb:11.4.14@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      MARIADB_DATABASE: ${DB_DATABASE:-bookstack}
+      MARIADB_USER: ${DB_USERNAME:-bookstack}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks: [data]
+
+networks:
+  edge: {}
+  data:
+    internal: true
+
+volumes:
+  bookstack_config: {}
+  mariadb_data: {}
+  caddy_data: {}
+  caddy_config: {}

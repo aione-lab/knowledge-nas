@@ -1,0 +1,26 @@
+﻿ID,Sprint,Priority,Task,Responsible,Dependencies,Acceptance,Status
+POC-01,0,P0,Inventory IdP/Git/infra và pin phiên bản,BA/IT,,ADR và danh sách giả định có owner,TODO
+POC-02,0,P0,BookStack SSO/group mapping/revoke,IT/Dev,POC-01,"T01,T02 pass",TODO
+POC-03,0,P0,Native ACL/search/private files/export,QA/Security,POC-02,T03–T05 pass,TODO
+POC-04,0,P0,"API, audit, scanner, strict publish feasibility",Dev/Security,POC-03,Evidence G0 và ADR fallback,TODO
+INF-01,1,P0,Compose staging + proxy + DB + backup,IT,POC-01,"Private network, restore smoke",TODO
+WIKI-01,1,P0,"Cấu hình BookStack, template, role",Dev/BA,"POC-03,INF-01","T07, ACL regression",TODO
+PORT-01,2,P0,"Portal skeleton, SSO BFF, migration",Dev,"POC-02,INF-01","T01, CSRF tests",TODO
+PORT-02,2,P0,"Catalog API, scope ACL, relations",Dev,PORT-01,"T03,T04 backend tests",TODO
+PORT-03,2,P0,"Catalog UI, dashboard, link wiki",Dev,PORT-02,"Filtered metadata, responsive",TODO
+PORT-04,2,P0,"Provision worker, template/checklist",Dev,"PORT-02,WIKI-01",T06 pass,TODO
+SEC-01,2,P0,Upload quarantine and scanner,Dev/Security,"POC-04,WIKI-01",T08 pass or upload disabled,TODO
+SEC-02,2,P0,"Audit collector, access evidence",IT/Dev,"POC-04,PORT-01","T16,T23 pass",TODO
+GOV-01,3,P1,Health calculation and reports,Dev,PORT-04,T13 pass,TODO
+GOV-02,3,P1,Revision-bound review,Dev,PORT-04,T09 pass,TODO
+GOV-03,3,P1,Strict publishing staging,Dev,"GOV-02,POC-04",T10 pass or controlled manual fallback,TODO
+GOV-04,3,P1,Handover workflow,Dev,PORT-04,T14 pass,TODO
+GOV-05,3,P1,Onboarding checklist,Dev,PORT-04,T15 pass,TODO
+GIT-01,3,P1,Git provider read-only mapping and worker,Dev,"PORT-04,POC-04","T11,T12 pass",TODO
+OPS-01,3,P1,"Reminders, retry jobs, reconciliation",Dev/IT,"GOV-01,GIT-01",No forbidden info in notice; retry evidence,TODO
+QA-01,4,P0,Security regression and pentest,QA/Security,"SEC-01,SEC-02,PORT-04",Zero unresolved critical/high,TODO
+QA-02,4,P0,Load/restore/upgrade test,QA/IT,"INF-01,PORT-04",T18–T20 pass,TODO
+MIG-01,5,P0,Inventory and pilot migration,BA/Owners,"QA-01,QA-02",T21 owner signoff,TODO
+UAT-01,5,P0,Cross-department UAT & training,BA/QA,MIG-01,G3 signoff,TODO
+REL-01,6,P0,Production rollout + runbook,IT/Head,UAT-01,Approved release and rollback evidence,TODO
+EXT-01,Later,P2,Attachment full-text search feasibility,Dev/Security,REL-01,"ACL filter, deletion/revoke index tests",TODO
