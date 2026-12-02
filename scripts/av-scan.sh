@@ -35,8 +35,9 @@ APP_URL="${APP_URL%/}"
 [[ "$MAX_AGE_DAYS" =~ ^[1-9][0-9]*$ ]] || die "AV_MAX_DB_AGE_DAYS must be a positive integer, got '$MAX_AGE_DAYS'"
 [[ -f "$ENV_FILE" ]] || die "$ENV_FILE not found"
 
-# One scan at a time (cron + manual run).
-exec 9>"${TMPDIR:-/tmp}/knowledge-hub-av-scan.lock"
+# One scan at a time (cron + manual run). Locks the script file itself: works
+# for any user, no lock file that a root run could leave unwritable.
+exec 9<"${BASH_SOURCE[0]}"
 flock -n 9 || die "another av-scan is running"
 
 QCOMPOSE=("${COMPOSE[@]}" --progress quiet)
@@ -96,16 +97,32 @@ describe() {
     *) return 0 ;;
   esac
   [[ "$rel" =~ ^[A-Za-z0-9._/-]+$ && "$rel" != *..* ]] || return 0
-  row="$(sql_lookup "SELECT t.id, t.name, t.uploaded_to, COALESCE(u.name, '?'), t.created_at FROM $table t LEFT JOIN users u ON u.id = t.created_by WHERE t.path = '$rel' LIMIT 1")" || return 0
+  local type_col="'gallery'"
+  [[ "$table" == images ]] && type_col="t.type"
+  row="$(sql_lookup "SELECT t.id, t.name, t.uploaded_to, $type_col, COALESCE(u.name, '?'), t.created_at FROM $table t LEFT JOIN users u ON u.id = t.created_by WHERE t.path = '$rel' LIMIT 1")" || return 0
   [[ -n "$row" ]] || { printf '    (không thuộc %s nào trong DB)' "$label"; return 0; }
-  IFS=$'\t' read -r id name page who created <<<"$row"
-  printf '    %s #%s "%s" trên page %s/link/%s — upload bởi %s lúc %s' \
-    "$label" "$id" "$name" "$APP_URL" "$page" "$who" "$created"
+  IFS=$'\t' read -r id name page type who created <<<"$row"
+  # Only gallery/drawio images (and attachments) belong to a page; avatars,
+  # covers and system images carry other ids in uploaded_to.
+  local where="loại $type"
+  [[ "$type" == gallery || "$type" == drawio ]] && where="trên page $APP_URL/link/$page"
+  printf '    %s #%s "%s" %s — upload bởi %s lúc %s' "$label" "$id" "$name" "$where" "$who" "$created"
+}
+
+# abort_alert MESSAGE — the scan could not run: alert, then exit 1.
+abort_alert() {
+  send_alert "$(printf '%s\n' "[Knowledge Hub] Quét malware KHÔNG chạy được — $(hostname) — $(date '+%Y-%m-%d %H:%M')" "$1")" || true
+  exit 1
 }
 
 START=$SECONDS
 log "starting clamav"
-"${QCOMPOSE[@]}" up -d --wait clamav >/dev/null || die "clamav service did not become healthy"
+"${QCOMPOSE[@]}" up -d --wait clamav >/dev/null || abort_alert "service clamav không lên (healthy) — xem logs clamav"
+
+# Self-test files left by a killed run (SIGKILL, reboot) would otherwise be
+# reported as a real infection every hour.
+"${COMPOSE[@]}" exec -T bookstack find /config/www/files -maxdepth 1 -name '.av-selftest-*' -mmin +60 -delete \
+  || log "WARNING: could not clean old self-test files"
 
 # Stale signatures mean new malware goes unnoticed — report, then scan anyway.
 ver="$("${COMPOSE[@]}" exec -T clamav clamdscan --version 2>/dev/null || true)"
@@ -133,21 +150,23 @@ if [[ "$SELF_TEST" -eq 1 ]]; then
   # never reachable over HTTP during the few seconds it exists.
   # shellcheck disable=SC2016  # $1 is expanded by the container shell
   printf '%s' "$eicar" | "${COMPOSE[@]}" exec -T -u abc bookstack sh -c 'cat > "$1"' sh "$TEST_FILE" \
-    || die "could not write the self-test file"
+    || abort_alert "[SELF-TEST] không ghi được file thử vào volume BookStack"
   log "self-test file planted: $TEST_FILE"
 fi
 
 log "scanning uploads"
 rc=0
 out="$("${QCOMPOSE[@]}" run --rm -T clamav-scan --infected /scan/files /scan/images /scan/uploads 2>&1)" || rc=$?
-printf '%s\n' "$out" | grep -E '^(Infected files|Total errors|Time):' | while IFS= read -r l; do log "$l"; done
+{ grep -E '^(Infected files|Total errors|Time):' <<<"$out" || true; } | while IFS= read -r l; do log "$l"; done
 
 found=()
 while IFS= read -r line; do found+=("$line"); done < <(grep -E '^/scan/.+: .+ FOUND$' <<<"$out" || true)
 errors=()
 while IFS= read -r line; do errors+=("$line"); done < <(grep -E 'ERROR' <<<"$out" || true)
 
-if [[ "$rc" -ne 0 && "$rc" -ne 1 ]] || (( ${#errors[@]} > 0 )); then
+# rc 1 without a FOUND line is not clamdscan's "virus found" but docker compose
+# failing (missing subpath mount, image, daemon).
+if [[ "$rc" -ne 0 && "$rc" -ne 1 ]] || [[ "$rc" -eq 1 && ${#found[@]} -eq 0 ]] || (( ${#errors[@]} > 0 )); then
   PROBLEMS+=("Quét lỗi (clamdscan exit $rc):")
   for e in "${errors[@]:0:20}"; do PROBLEMS+=("  $e"); done
   (( ${#errors[@]} > 0 )) || PROBLEMS+=("  $(tail -n 5 <<<"$out")")

@@ -94,6 +94,27 @@ else
   fail "undeliverable alert exited $RC"; cat "$TMP/nohook.out"
 fi
 
+# Scanner container cannot start (upload directory mount missing): must alert, not stay silent.
+cat > "$TMP/broken.yml" <<'YML'
+services:
+  clamav-scan:
+    volumes:
+      - type: volume
+        source: bookstack_config
+        target: /scan/uploads
+        read_only: true
+        volume: {subpath: www/does-not-exist}
+YML
+before="$(hook_count)"
+RC=0
+KH_COMPOSE_OVERRIDE="${KH_COMPOSE_OVERRIDE:+$KH_COMPOSE_OVERRIDE:}$TMP/broken.yml" AV_ALERT_WEBHOOK="$HOOK" \
+  "$SCAN" > "$TMP/broken.out" 2>&1 || RC=$?
+if [[ "$RC" -eq 1 && "$(hook_count)" -gt "$before" ]] && tail -n 1 "$TMP/hook.log" | grep -q 'Quét lỗi'; then
+  pass "scanner failure: exit 1 and alert sent"
+else
+  fail "scanner failure exited $RC without the expected alert"; cat "$TMP/broken.out"
+fi
+
 # Real attachment with the EICAR string, uploaded the way a user would.
 wait_healthy
 login || die "cannot log in as $ADMIN_EMAIL — test needs a fresh stack with AUTH_METHOD=standard"
