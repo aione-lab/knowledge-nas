@@ -2,20 +2,21 @@
 
 ## Latest Session
 
-**Date:** 2026-12-02T13:36Z
-**Verify:** STOPPED
-**Detail:** TASK-002 phần 1 (PR #7) — site chạy sau nginx, chờ OAuth client Google
+**Date:** 2026-12-02T14:30Z
+**Verify:** PASS
+**Detail:** FEAT-002 nội dung khởi tạo (PR #10); FEAT-001 done; SSO + branding đã chạy trên site thật
 
 ### Handoff
 
-TASK-002 đang làm (phần 1 xong, PR #7): overlay `deploy/compose.behind-proxy.yml` chạy sau nginx host.
-Bản thật đã chạy (ngoài repo): bản clone `/home/aiteam/apps/knowledge-site` (branch main), project `knowledge-site`, `APP_URL` = domain thật, `127.0.0.1:13000` ← nginx host. Subnet override `~/.config/arabica-knowledge/compose.site-net.yml`. Lệnh: `docker compose -f deploy/docker-compose.yml -f deploy/compose.behind-proxy.yml -f ~/.config/arabica-knowledge/compose.site-net.yml --env-file deploy/.env ...` chạy trong thư mục clone. Container web cũ chiếm 13000 (`asf-web-1`) đã dừng theo yêu cầu người dùng, restart=no.
-Admin mặc định đã đổi thành break-glass (thông tin trong `~/.config/arabica-knowledge/site-breakglass-admin.txt`, 600). Đã đặt Settings > Registration: email domain restriction = domain công ty, registration-enabled=false.
-Còn lại của TASK-002: người dùng tạo OAuth client Google (Internal) với redirect `https://<domain>/oidc/callback`, điền vào `~/.config/arabica-knowledge/google_oauth.env`; sau đó bật `AUTH_METHOD=oidc` trên bản site, lấy `sub` 2 admin bằng `OIDC_DUMP_USER_DETAILS`, `bookstack:create-admin --external-auth-id`, kiểm nghiệm thu. Email admin: hỏi người dùng (không ghi vào repo public).
-Chưa làm cho bản site: cron backup/av-scan, BACKUP_OFFHOST.
+Site thật (`/home/aiteam/apps/knowledge-site`, project `knowledge-site`, 127.0.0.1:13000 sau nginx) chạy SSO Google, role "Nhân viên" (id 5) là registration-role, branding Arabica (PR #9), nội dung seed FEAT-002 (PR #10): 5 danh mục, dự án Hướng dẫn / Mẫu tài liệu (4 template) / Kiến thức nền viễn thông, trang chủ = tài liệu Trang chủ.
+Chạy lại seed: `scripts/seed-content.sh` với API token admin (xem `docs/guides/noi-dung-khoi-tao.md`); trên site thêm `KH_ENV_FILE=<clone>/deploy/.env KH_COMPOSE_OVERRIDE=<clone>/deploy/compose.behind-proxy.yml:~/.config/arabica-knowledge/compose.site-net.yml`.
+Còn lại TASK-002: admin thứ hai đăng nhập lần đầu rồi gán role Admin (API PUT /api/users/<id> roles [1]); thử Gmail cá nhân bị chặn; xóa API token tạm `site-admin-bootstrap` (file `~/.config/arabica-knowledge/site-admin-api-token`, hết hạn sau 14 ngày); rồi `lah done TASK-002`.
+Sau đó: cron backup/av-scan + BACKUP_OFFHOST cho site, TASK-005 (runbook/pilot).
 ---
 
 ## History
+
+- 2026-12-02T14:30Z — PASS — FEAT-002 nội dung khởi tạo + kiến thức viễn thông (PR #10)
 
 - 2026-12-02T12:32:15.127Z — PASS
 - 2026-12-02T12:35Z — PASS
