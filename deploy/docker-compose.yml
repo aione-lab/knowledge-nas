@@ -1,5 +1,6 @@
 # Arabica Knowledge Hub — Phase 1 (spec: docs/specs/PHASE1.md §4)
-# Single host: Caddy (TLS) -> BookStack -> MariaDB. Only the proxy publishes ports.
+# Single host: Caddy (TLS) -> BookStack -> MariaDB, plus ClamAV scanning uploads.
+# Only the proxy publishes ports.
 # Images are pinned to version + digest. Upgrade only via a reviewed PR (see AGENTS.md).
 name: knowledge-hub
 
@@ -85,9 +86,72 @@ services:
       - mariadb_data:/var/lib/mysql
     networks: [data]
 
+  # Malware scanning — detection after upload, not blocking (spec §5, TASK-004).
+  # clamd + freshclam. Gets file contents only as streams from clamav-scan, so
+  # it never sees the BookStack volume (.env, APP_KEY). Needs ~1.5 GB RAM.
+  clamav:
+    image: clamav/clamav:1.5.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      # Signature update checks per day (official mirror asks for at most 24).
+      FRESHCLAM_CHECKS: ${AV_FRESHCLAM_CHECKS:-4}
+      # true on hosts without internet access; then update signatures by hand
+      # (docs/guides/malware-scan.md §5) or scripts/av-scan.sh reports them stale.
+      CLAMAV_NO_FRESHCLAMD: ${AV_NO_FRESHCLAM:-false}
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+      start_interval: 5s
+    volumes:
+      - clamav_db:/var/lib/clamav
+    # av: outbound internet for freshclam. scan: internal, shared with clamav-scan only.
+    networks: [av, scan]
+
+  # One-shot scanner client, started by scripts/av-scan.sh (never by `up`).
+  # Mounts only the upload directories, read-only, and streams each file to clamd.
+  # A fresh container per run also sees directories re-created by restore.sh.
+  clamav-scan:
+    image: clamav/clamav:1.5.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    profiles: [tools]
+    depends_on:
+      clamav:
+        condition: service_healthy
+    entrypoint: ["clamdscan", "--config-file=/etc/clamav/clamdscan.conf", "--stream"]
+    # BookStack stores uploads as PUID with mode 0700/0600 — read them as that user.
+    user: "${PUID:-1000}:${PGID:-1000}"
+    healthcheck:
+      disable: true
+    configs:
+      - source: clamdscan_conf
+        target: /etc/clamav/clamdscan.conf
+    volumes:
+      - type: volume
+        source: bookstack_config
+        target: /scan/files
+        read_only: true
+        volume: {subpath: www/files}
+      - type: volume
+        source: bookstack_config
+        target: /scan/images
+        read_only: true
+        volume: {subpath: www/images}
+      - type: volume
+        source: bookstack_config
+        target: /scan/uploads
+        read_only: true
+        volume: {subpath: www/uploads}
+    networks: [scan]
+
 networks:
   edge: {}
   data:
+    internal: true
+  av: {}
+  scan:
     internal: true
 
 volumes:
@@ -95,3 +159,10 @@ volumes:
   mariadb_data: {}
   caddy_data: {}
   caddy_config: {}
+  clamav_db: {}
+
+configs:
+  clamdscan_conf:
+    content: |
+      TCPSocket 3310
+      TCPAddr clamav

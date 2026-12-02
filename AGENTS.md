@@ -23,6 +23,7 @@ Không có code ứng dụng; "sản phẩm" là cấu hình BookStack + hạ t�
 | BookStack | v26.09.3 — image `lscr.io/linuxserver/bookstack:v26.09.3-ls302` (BookStack không có image chính thức) |
 | MariaDB | 11.4.14 (LTS) |
 | Caddy (TLS proxy) | 2.11.9 |
+| ClamAV (quét upload định kỳ, TASK-004) | 1.5.5 — image `clamav/clamav` |
 
 ```bash
 scripts/init-env.sh                                                   # tạo deploy/.env (secret ngẫu nhiên, mode 600)
@@ -40,7 +41,7 @@ Quy ước khi làm việc trên stack:
 - Hướng dẫn vận hành viết tiếng Việt trong `docs/guides/`; spec trong `docs/specs/`.
 
 Lưu ý môi trường dev hiện tại:
-- Docker host đã hết dải subnet mặc định → luôn thêm override `~/.config/arabica-knowledge/compose.local.yml` (khai báo subnet 10.250.1.0/24 và 10.250.2.0/24, nằm ngoài repo):
+- Docker host đã hết dải subnet mặc định → luôn thêm override `~/.config/arabica-knowledge/compose.local.yml` (khai báo subnet 10.250.1.0/24–10.250.4.0/24 cho các network `edge`, `data`, `av`, `scan`, nằm ngoài repo; thêm network mới vào compose thì thêm subnet vào file này):
   `docker compose -f deploy/docker-compose.yml -f ~/.config/arabica-knowledge/compose.local.yml --env-file deploy/.env up -d`
   Stack local có thể đang chạy sẵn (project `knowledge-hub`) — dùng lại, không `down -v` nếu không cần dữ liệu sạch.
 - GitHub: git push dùng credential helper cấu hình sẵn trong `.git/config`. Lệnh `gh` phải chạy kèm `GH_TOKEN="$(cat ~/.config/arabica-knowledge/gh_token)"` (biến `GH_TOKEN` mặc định trong shell không có quyền ghi repo này).
@@ -236,5 +237,5 @@ Rules:
 | `docs/specs/` | Feature specs — Phase 1: `docs/specs/PHASE1.md` |
 | `docs/guides/` | Hướng dẫn vận hành (SSO Google: `sso-google-workspace.md`) |
 | `deploy/` | Docker Compose, Caddyfile, `.env.example` |
-| `scripts/` | `init-env.sh`, `smoke-test.sh` (sau này: backup/restore) |
+| `scripts/` | `init-env.sh`, `smoke-test.sh`, `backup.sh`/`restore.sh`/`backup-restore-drill.sh`, `av-scan.sh`/`av-scan-test.sh`; helper dùng chung `_common.sh`, `_admin_api.sh` |
 | `docs/01_PRD.md` … `docs/11_Research.md` | Thiết kế đầy đủ cho Phase 2+ |
