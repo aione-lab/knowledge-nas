@@ -1,0 +1,13 @@
+# Overlay: run the stack behind a host reverse proxy that terminates TLS.
+#   docker compose -f deploy/docker-compose.yml -f deploy/compose.behind-proxy.yml --env-file deploy/.env up -d
+# The proxy container listens on plain HTTP, published on 127.0.0.1 only.
+# APP_URL must be the public https:// URL served by the host proxy, which must
+# send Host and X-Forwarded-Proto. Guide: docs/guides/deploy-behind-nginx.md
+services:
+  proxy:
+    ports: !override
+      - "127.0.0.1:${PROXY_HTTP_PORT:-13000}:80"
+    volumes: !override
+      - ./Caddyfile.behind-proxy:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config

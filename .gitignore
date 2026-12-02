@@ -21,3 +21,4 @@ state/session-autosave.md
 .vscode/
 .DS_Store
 session-autosave.md
+.claude/lah-run.out
