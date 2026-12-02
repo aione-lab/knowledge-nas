@@ -236,7 +236,7 @@ Rules:
 | `state/progress.md` | Session-by-session log |
 | `docs/prompts/` | Role prompt templates |
 | `docs/specs/` | Feature specs — Phase 1: `docs/specs/PHASE1.md` |
-| `docs/guides/` | Hướng dẫn vận hành (SSO Google: `sso-google-workspace.md`) |
+| `docs/guides/` | Hướng dẫn vận hành (SSO Google: `sso-google-workspace.md`, upload file: `upload-file.md`) |
 | `deploy/` | Docker Compose, Caddyfile, `.env.example` |
-| `scripts/` | `init-env.sh`, `smoke-test.sh`, `backup.sh`/`restore.sh`/`backup-restore-drill.sh`, `av-scan.sh`/`av-scan-test.sh`; helper dùng chung `_common.sh`, `_admin_api.sh` |
+| `scripts/` | `init-env.sh`, `smoke-test.sh`, `backup.sh`/`restore.sh`/`backup-restore-drill.sh`, `av-scan.sh`/`av-scan-test.sh`, `upload-test.sh`; helper dùng chung `_common.sh`, `_admin_api.sh` |
 | `docs/01_PRD.md` … `docs/11_Research.md` | Thiết kế đầy đủ cho Phase 2+ |
