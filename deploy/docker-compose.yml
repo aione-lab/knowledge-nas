@@ -17,6 +17,8 @@ services:
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS}
       CADDY_TLS: ${CADDY_TLS:-internal}
+      # Max request body at the proxy; keep a few MB above FILE_UPLOAD_SIZE_LIMIT.
+      PROXY_MAX_BODY: ${PROXY_MAX_BODY:-55MB}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

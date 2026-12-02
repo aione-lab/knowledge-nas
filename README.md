@@ -4,6 +4,7 @@ Kho tri thức nội bộ của Arabica. Phase 1: BookStack v26.09.3 + MariaDB s
 
 - Phạm vi Phase 1: `docs/specs/PHASE1.md`
 - Hướng dẫn SSO: `docs/guides/sso-google-workspace.md`
+- Upload file, giới hạn dung lượng, file private: `docs/guides/upload-file.md`
 - Thiết kế đầy đủ (Phase 2+): `docs/01_PRD.md` … `docs/11_Research.md`
 - Quy tắc cho agent: `AGENTS.md`
 

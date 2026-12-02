@@ -15,5 +15,13 @@
 		-Server
 	}
 
+	# Hard cap on request bodies (FEAT-003). BookStack itself rejects attachments
+	# above FILE_UPLOAD_SIZE_LIMIT with a readable error; this cap sits a little
+	# above that (multipart overhead) and stops oversized uploads before they
+	# reach PHP. PHP's own limit in the image (100M) stays above this cap.
+	request_body {
+		max_size {$PROXY_MAX_BODY:55MB}
+	}
+
 	reverse_proxy bookstack:80
 }
