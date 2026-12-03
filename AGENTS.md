@@ -236,6 +236,7 @@ Rules:
 | `state/progress.md` | Session-by-session log |
 | `docs/prompts/` | Role prompt templates |
 | `docs/specs/` | Feature specs — Phase 1: `docs/specs/PHASE1.md` |
+| `docs/trien-khai/` | Bộ tài liệu triển khai: điều kiện triển khai, hướng dẫn triển khai từng bước |
 | `docs/runbook-phase1.md` | Runbook vận hành Phase 1: triển khai, tài khoản/offboarding, khôi phục, nâng cấp, backup, sự cố, pilot |
 | `docs/guides/` | Hướng dẫn vận hành (SSO Google: `sso-google-workspace.md`, upload file: `upload-file.md`, nội dung khởi tạo: `noi-dung-khoi-tao.md`) |
 | `deploy/` | Docker Compose, Caddyfile, `.env.example` |

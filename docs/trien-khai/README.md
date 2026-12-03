@@ -1,0 +1,9 @@
+# Bộ tài liệu triển khai — Arabica Knowledge Hub
+
+| Tài liệu | Dành cho | Nội dung |
+|---|---|---|
+| [01-dieu-kien-trien-khai.md](01-dieu-kien-trien-khai.md) | Ban giám đốc, PO, IT | Hạ tầng, mạng, Google, an toàn dữ liệu (RPO/RTO, backup ngoài server), chính sách, trách nhiệm, checklist trước cài đặt và trước go-live |
+| [02-huong-dan-trien-khai.md](02-huong-dan-trien-khai.md) | IT triển khai | 11 bước từ server trống tới go-live, có lệnh và cách kiểm từng bước |
+| [../runbook-phase1.md](../runbook-phase1.md) | IT vận hành, admin | Sau go-live: tài khoản, offboarding, khôi phục, nâng cấp, sự cố, việc định kỳ |
+
+Hướng dẫn chi tiết từng phần nằm trong `docs/guides/` (SSO Google, chạy sau nginx, backup/restore, quét virus, upload, giao diện, nội dung khởi tạo).
