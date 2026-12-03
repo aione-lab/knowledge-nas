@@ -4,7 +4,7 @@
 
 **Date:** 2026-12-03T03:50Z
 **Verify:** PASS
-**Detail:** TASK-007 bộ tài liệu triển khai (PR #13); TASK-005 còn pilot
+**Detail:** TASK-008 gói phát hành v1.0.0 (PR #14); TASK-005 còn pilot
 
 ### Handoff
 
@@ -13,11 +13,13 @@ TASK-005 để in-progress: runbook `docs/runbook-phase1.md` xong (PR #12), site
 Chờ người (không chặn agent): BACKUP_OFFHOST (đích ngoài host), AV_ALERT_WEBHOOK (Google Chat), cất passphrase backup ngoài server, admin thứ hai đăng nhập rồi gán Admin, thử Gmail cá nhân bị chặn, xóa API token tạm `site-admin-bootstrap` khi không cần nữa.
 Bộ tài liệu triển khai: `docs/trien-khai/` (điều kiện + hướng dẫn 11 bước), PR #13.
 Đề xuất tiếp (chờ người quyết đích backup + webhook): backup DB mỗi giờ (RPO 1h), cảnh báo backup lỗi/ổ đầy/site sập, phân quyền theo phòng ban trước khi đưa tài liệu nhạy cảm.
+Gói phát hành: tag `v1.0.0`, file `~/releases/knowledge-hub/knowledge-hub-v1.0.0.tar` (+ .sha256), tạo bằng `scripts/package-release.sh v1.0.0`; cài theo `docs/trien-khai/03-goi-phat-hanh.md`.
 Queue không còn item agent tự làm được.
 ---
 
 ## History
 
+- 2026-12-03T08:45Z — PASS — TASK-008 gói phát hành offline, tag v1.0.0 (PR #14)
 - 2026-12-03T08:10Z — PASS — TASK-007 tài liệu điều kiện + hướng dẫn triển khai (PR #13)
 - 2026-12-03T03:50Z — PASS — TASK-002 đóng; TASK-006 cron site (PR #11); TASK-005 runbook (PR #12), chờ pilot
 

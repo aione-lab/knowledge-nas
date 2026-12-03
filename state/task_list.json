@@ -224,6 +224,34 @@
           "remaining": null
         }
       ]
+    },
+    {
+      "id": "TASK-008",
+      "title": "Gói phát hành offline cho production",
+      "description": "scripts/package-release.sh: từ một git tag tạo gói gồm cấu hình (git archive), 4 image đã pin (docker save), images.lock (image ID), SHA256SUMS, ghi chú bàn giao; scripts/load-images.sh nạp image, kiểm image ID, sinh deploy/compose.offline.yml (pull_policy never). Hướng dẫn trong docs/trien-khai. Không chứa .env/secret.",
+      "type": "chore",
+      "priority": "high",
+      "status": "done",
+      "depends_on": [],
+      "blocks_feature": null,
+      "assigned_session": "2026-12-03T08:14:51.542Z",
+      "started": "2026-12-03",
+      "completed_session": "2026-12-03T08:44:06.622Z",
+      "fix_commit": null,
+      "evidence": "https://github.com/aione-lab/knowledge-nas/pull/14 — tag v1.0.0; gói ~/releases/knowledge-hub/knowledge-hub-v1.0.0.tar (364M, sha256 57988e23…); kiểm offline trên Docker sạch",
+      "notes": null,
+      "work_log": [
+        {
+          "session": "2026-12-03T08:14:51.542Z",
+          "done": "Starting work.",
+          "remaining": null
+        },
+        {
+          "session": "2026-12-03T08:44:06.622Z",
+          "done": "Done. Evidence: https://github.com/aione-lab/knowledge-nas/pull/14 — tag v1.0.0; gói ~/releases/knowledge-hub/knowledge-hub-v1.0.0.tar (364M, sha256 57988e23…); kiểm offline trên Docker sạch",
+          "remaining": null
+        }
+      ]
     }
   ]
 }
