@@ -52,7 +52,7 @@
       "type": "infra",
       "priority": "low",
       "complexity": "small",
-      "status": "in-progress",
+      "status": "done",
       "depends_on": [
         "TASK-001",
         "TASK-003",
@@ -62,15 +62,20 @@
       "blocks_feature": null,
       "assigned_session": "2026-12-02T13:31:20.297Z",
       "started": "2026-12-02",
-      "completed_session": null,
+      "completed_session": "2026-12-02T15:25:50.403Z",
       "fix_commit": null,
-      "evidence": null,
+      "evidence": "Site thật chạy OIDC Google (PR #7, #8): quangdt đăng nhập + Admin; anonymous bị chuyển /login cho trang/ảnh/file/search, API 401. Đóng theo yêu cầu người dùng; còn lại không chặn: hoihv đăng nhập lần đầu rồi gán Admin, thử Gmail cá nhân (OAuth app Internal).",
       "notes": "Hoãn 2026-12-02: chờ người cấp Google OAuth client (Internal), subdomain + TLS, VM nội bộ. Dependency TASK-003/TASK-004/FEAT-003 thêm vào để lah run không chọn item này trước. Khi có đủ đầu vào, bỏ các dependency đó.",
       "work_log": [
         {
           "session": "2026-12-02T13:31:20.297Z",
           "done": "Starting work.",
-          "remaining": "TBD"
+          "remaining": null
+        },
+        {
+          "session": "2026-12-02T15:25:50.403Z",
+          "done": "Done. Evidence: Site thật chạy OIDC Google (PR #7, #8): quangdt đăng nhập + Admin; anonymous bị chuyển /login cho trang/ảnh/file/search, API 401. Đóng theo yêu cầu người dùng; còn lại không chặn: hoihv đăng nhập lần đầu rồi gán Admin, thử Gmail cá nhân (OAuth app Internal).",
+          "remaining": null
         }
       ]
     },
@@ -143,20 +148,54 @@
       "type": "chore",
       "priority": "medium",
       "complexity": "small",
-      "status": "open",
+      "status": "in-progress",
       "depends_on": [
         "TASK-003",
         "FEAT-002",
         "FEAT-003"
       ],
       "blocks_feature": null,
-      "assigned_session": null,
-      "started": null,
+      "assigned_session": "2026-12-02T15:31:25.810Z",
+      "started": "2026-12-02",
       "completed_session": null,
       "fix_commit": null,
       "evidence": null,
       "notes": null,
-      "work_log": []
+      "work_log": [
+        {
+          "session": "2026-12-02T15:31:25.810Z",
+          "done": "Starting work.",
+          "remaining": "TBD"
+        }
+      ]
+    },
+    {
+      "id": "TASK-006",
+      "title": "Lịch backup + quét virus cho site thật",
+      "description": "Cài cron cho bản site (knowledge-site): backup hằng đêm (RPO 24h, giữ theo BACKUP_RETENTION), av-scan định kỳ, log ra file; kiểm chạy thử một lần. BACKUP_OFFHOST cần người chọn đích ngoài máy. Cảnh báo Google Chat webhook do người cấp.",
+      "type": "chore",
+      "priority": "high",
+      "status": "done",
+      "depends_on": [],
+      "blocks_feature": null,
+      "assigned_session": "2026-12-02T15:26:03.663Z",
+      "started": "2026-12-02",
+      "completed_session": "2026-12-03T03:44:33.462Z",
+      "fix_commit": null,
+      "evidence": "https://github.com/aione-lab/knowledge-nas/pull/11 — cron trên site: backup 02:15 (exit 3: chưa có BACKUP_OFFHOST), av-scan mỗi giờ (exit 0), self-test T2 (exit 0); backup giải mã thử OK. Chờ người: BACKUP_OFFHOST, AV_ALERT_WEBHOOK, lưu passphrase ngoài server.",
+      "notes": null,
+      "work_log": [
+        {
+          "session": "2026-12-02T15:26:03.663Z",
+          "done": "Starting work.",
+          "remaining": null
+        },
+        {
+          "session": "2026-12-03T03:44:33.462Z",
+          "done": "Done. Evidence: https://github.com/aione-lab/knowledge-nas/pull/11 — cron trên site: backup 02:15 (exit 3: chưa có BACKUP_OFFHOST), av-scan mỗi giờ (exit 0), self-test T2 (exit 0); backup giải mã thử OK. Chờ người: BACKUP_OFFHOST, AV_ALERT_WEBHOOK, lưu passphrase ngoài server.",
+          "remaining": null
+        }
+      ]
     }
   ]
 }
