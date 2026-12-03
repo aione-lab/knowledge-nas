@@ -4,7 +4,7 @@
 
 **Date:** 2026-12-03T03:50Z
 **Verify:** PASS
-**Detail:** TASK-008 gói phát hành v1.0.0 (PR #14); TASK-005 còn pilot
+**Detail:** TASK-009 hướng dẫn triển khai .docx (PR #15); TASK-005 còn pilot
 
 ### Handoff
 
@@ -19,6 +19,7 @@ Queue không còn item agent tự làm được.
 
 ## History
 
+- 2026-12-03T09:50Z — PASS — TASK-009 hướng dẫn triển khai dạng Word v1.0.0 (PR #15)
 - 2026-12-03T08:45Z — PASS — TASK-008 gói phát hành offline, tag v1.0.0 (PR #14)
 - 2026-12-03T08:10Z — PASS — TASK-007 tài liệu điều kiện + hướng dẫn triển khai (PR #13)
 - 2026-12-03T03:50Z — PASS — TASK-002 đóng; TASK-006 cron site (PR #11); TASK-005 runbook (PR #12), chờ pilot

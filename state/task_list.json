@@ -252,6 +252,34 @@
           "remaining": null
         }
       ]
+    },
+    {
+      "id": "TASK-009",
+      "title": "Hướng dẫn triển khai dạng Word (docx)",
+      "description": "Bản Word của bộ tài liệu docs/trien-khai (01+02+03) cho phòng vận hành, v1.0.0",
+      "type": "chore",
+      "priority": "medium",
+      "status": "done",
+      "depends_on": [],
+      "blocks_feature": null,
+      "assigned_session": "2026-12-03T09:41:51.888Z",
+      "started": "2026-12-03",
+      "completed_session": "2026-12-03T09:45:10.831Z",
+      "fix_commit": null,
+      "evidence": "https://github.com/aione-lab/knowledge-nas/pull/15 — docs/trien-khai/Huong-dan-trien-khai-Knowledge-Hub-v1.0.0.docx; bản gửi kèm gói ở ~/releases/knowledge-hub/",
+      "notes": null,
+      "work_log": [
+        {
+          "session": "2026-12-03T09:41:51.888Z",
+          "done": "Starting work.",
+          "remaining": null
+        },
+        {
+          "session": "2026-12-03T09:45:10.831Z",
+          "done": "Done. Evidence: https://github.com/aione-lab/knowledge-nas/pull/15 — docs/trien-khai/Huong-dan-trien-khai-Knowledge-Hub-v1.0.0.docx; bản gửi kèm gói ở ~/releases/knowledge-hub/",
+          "remaining": null
+        }
+      ]
     }
   ]
 }
