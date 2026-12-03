@@ -22,3 +22,6 @@ state/session-autosave.md
 .DS_Store
 session-autosave.md
 .claude/lah-run.out
+
+# Release packages (scripts/package-release.sh)
+dist/

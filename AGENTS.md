@@ -46,6 +46,7 @@ Lưu ý môi trường dev hiện tại:
   Stack local có thể đang chạy sẵn (project `knowledge-hub`) — dùng lại, không `down -v` nếu không cần dữ liệu sạch.
 - GitHub: git push dùng credential helper cấu hình sẵn trong `.git/config`. Lệnh `gh` phải chạy kèm `GH_TOKEN="$(cat ~/.config/arabica-knowledge/gh_token)"` (biến `GH_TOKEN` mặc định trong shell không có quyền ghi repo này).
 - Port local: HTTPS 8443, HTTP 8088 (8080 đã bị chiếm).
+- Thử gói phát hành trên Docker sạch bằng `docker:dind` (privileged): BookStack sẽ 502 vì AppArmor host áp profile `php-fpm` vào tiến trình lồng — lỗi của môi trường thử, không phải của gói. Kiểm gói bằng checksum + so `RootFS.Layers` với image trên host.
 - Hook pre-gate quét **toàn bộ text** của lệnh Bash, kể cả nội dung heredoc: viết/sửa file có chứa `rm`, `branch -D`… bằng tool Write/Edit, không bằng `cat <<EOF`/`python3 - <<EOF`. Trạng thái đầu vào của task (`lah start`) phải chạy **trước** khi viết code (Rule 6) — kể cả khi mới thử nghiệm.
 
 ## Repo & Security Notes
@@ -236,10 +237,10 @@ Rules:
 | `state/progress.md` | Session-by-session log |
 | `docs/prompts/` | Role prompt templates |
 | `docs/specs/` | Feature specs — Phase 1: `docs/specs/PHASE1.md` |
-| `docs/trien-khai/` | Bộ tài liệu triển khai: điều kiện triển khai, hướng dẫn triển khai từng bước |
+| `docs/trien-khai/` | Bộ tài liệu triển khai: điều kiện, hướng dẫn từng bước, gói phát hành offline (`scripts/package-release.sh`, `load-images.sh`) |
 | `docs/runbook-phase1.md` | Runbook vận hành Phase 1: triển khai, tài khoản/offboarding, khôi phục, nâng cấp, backup, sự cố, pilot |
 | `docs/guides/` | Hướng dẫn vận hành (SSO Google: `sso-google-workspace.md`, upload file: `upload-file.md`, nội dung khởi tạo: `noi-dung-khoi-tao.md`) |
 | `deploy/` | Docker Compose, Caddyfile, `.env.example` |
 | `content/seed/` | Nội dung khởi tạo (FEAT-002): `manifest.json` + Markdown — danh mục, mẫu tài liệu, hướng dẫn, kiến thức viễn thông |
-| `scripts/` | `init-env.sh`, `smoke-test.sh`, `backup.sh`/`restore.sh`/`backup-restore-drill.sh`, `av-scan.sh`/`av-scan-test.sh`, `upload-test.sh`, `apply-branding.sh`, `seed-content.sh` (+`seed_content.py`)/`seed-test.sh`; helper dùng chung `_common.sh`, `_admin_api.sh` |
+| `scripts/` | `init-env.sh`, `smoke-test.sh`, `backup.sh`/`restore.sh`/`backup-restore-drill.sh`, `av-scan.sh`/`av-scan-test.sh`, `upload-test.sh`, `apply-branding.sh`, `seed-content.sh` (+`seed_content.py`)/`seed-test.sh`, `package-release.sh`/`load-images.sh`; helper dùng chung `_common.sh`, `_admin_api.sh` |
 | `docs/01_PRD.md` … `docs/11_Research.md` | Thiết kế đầy đủ cho Phase 2+ |
