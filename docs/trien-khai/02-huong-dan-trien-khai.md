@@ -28,6 +28,8 @@ chmod -R o+rX deploy/theme && chmod o+x deploy   # container (uid 1000) phải �
 
 Dùng một bản clone riêng cho production, không dùng thư mục làm việc của dev.
 
+**Cài từ gói phát hành** (khuyến nghị cho production, không cần internet tới GitHub/registry): thay bước này bằng `03-goi-phat-hanh.md` mục "Phía vận hành", rồi tiếp tục từ bước 3 với `-f deploy/compose.offline.yml`.
+
 ## Bước 3 — Tạo file cấu hình `deploy/.env`
 
 ```bash
