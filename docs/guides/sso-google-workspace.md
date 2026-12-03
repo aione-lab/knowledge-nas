@@ -81,7 +81,7 @@ Xong thì xóa API token (Edit profile của tài khoản break-glass không cò
 
 ## 6. Vận hành
 
-- **Nhân viên nghỉ việc:** suspend/xóa tài khoản Google → không đăng nhập lại được. Phiên BookStack đang mở vẫn còn sống tối đa `SESSION_LIFETIME` phút không hoạt động (mặc định 120). Nếu cần cắt ngay, admin xóa user đó trong BookStack và chuyển nội dung cho người khác. Logout của BookStack không đăng xuất khỏi Google (Google không hỗ trợ RP-initiated logout).
+- **Nhân viên nghỉ việc:** suspend/xóa tài khoản Google → không đăng nhập lại được. Phiên BookStack đang mở vẫn còn sống tối đa `SESSION_LIFETIME` phút không hoạt động (mặc định 120). Muốn cắt ngay: bỏ hết role của user đó (mất quyền ở request tiếp theo), sau đó xóa user và chuyển nội dung cho người khác. Các bước đầy đủ: `docs/runbook-phase1.md` mục 2. Logout của BookStack không đăng xuất khỏi Google (Google không hỗ trợ RP-initiated logout).
 - **Đổi Client secret:** tạo secret mới trên Google → cập nhật `deploy/.env` → `dc up -d bookstack` → xóa secret cũ trên Google.
 - **Lỗi thường gặp** (giao diện tiếng Việt sẽ hiển thị bản dịch tương ứng):
   - `redirect_uri_mismatch`: redirect URI trên Google không khớp `APP_URL` + `/oidc/callback`.
