@@ -196,6 +196,34 @@
           "remaining": null
         }
       ]
+    },
+    {
+      "id": "TASK-007",
+      "title": "Bộ tài liệu điều kiện triển khai + hướng dẫn triển khai",
+      "description": "docs/trien-khai/: điều kiện triển khai (hạ tầng, mạng, Google, backup off-host, nhân sự, checklist trước go-live, mức an toàn dữ liệu RPO/RTO) và hướng dẫn triển khai từng bước (2 kiểu: Caddy tự TLS / sau nginx), nghiệm thu sau triển khai. Placeholder, không dữ liệu thật.",
+      "type": "chore",
+      "priority": "high",
+      "status": "done",
+      "depends_on": [],
+      "blocks_feature": null,
+      "assigned_session": "2026-12-03T07:51:57.090Z",
+      "started": "2026-12-03",
+      "completed_session": "2026-12-03T07:57:56.474Z",
+      "fix_commit": null,
+      "evidence": "https://github.com/aione-lab/knowledge-nas/pull/13",
+      "notes": null,
+      "work_log": [
+        {
+          "session": "2026-12-03T07:51:57.090Z",
+          "done": "Starting work.",
+          "remaining": null
+        },
+        {
+          "session": "2026-12-03T07:57:56.474Z",
+          "done": "Done. Evidence: https://github.com/aione-lab/knowledge-nas/pull/13",
+          "remaining": null
+        }
+      ]
     }
   ]
 }
