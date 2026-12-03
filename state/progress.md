@@ -2,19 +2,21 @@
 
 ## Latest Session
 
-**Date:** 2026-12-02T14:30Z
+**Date:** 2026-12-03T03:50Z
 **Verify:** PASS
-**Detail:** FEAT-002 nội dung khởi tạo (PR #10); FEAT-001 done; SSO + branding đã chạy trên site thật
+**Detail:** TASK-002 đóng, TASK-006 cron site (PR #11), TASK-005 runbook (PR #12); TASK-005 còn pilot
 
 ### Handoff
 
-Site thật (`/home/aiteam/apps/knowledge-site`, project `knowledge-site`, 127.0.0.1:13000 sau nginx) chạy SSO Google, role "Nhân viên" (id 5) là registration-role, branding Arabica (PR #9), nội dung seed FEAT-002 (PR #10): 5 danh mục, dự án Hướng dẫn / Mẫu tài liệu (4 template) / Kiến thức nền viễn thông, trang chủ = tài liệu Trang chủ.
-Chạy lại seed: `scripts/seed-content.sh` với API token admin (xem `docs/guides/noi-dung-khoi-tao.md`); trên site thêm `KH_ENV_FILE=<clone>/deploy/.env KH_COMPOSE_OVERRIDE=<clone>/deploy/compose.behind-proxy.yml:~/.config/arabica-knowledge/compose.site-net.yml`.
-Còn lại TASK-002: admin thứ hai đăng nhập lần đầu rồi gán role Admin (API PUT /api/users/<id> roles [1]); thử Gmail cá nhân bị chặn; xóa API token tạm `site-admin-bootstrap` (file `~/.config/arabica-knowledge/site-admin-api-token`, hết hạn sau 14 ngày); rồi `lah done TASK-002`.
-Sau đó: cron backup/av-scan + BACKUP_OFFHOST cho site, TASK-005 (runbook/pilot).
+Site thật chạy đủ: SSO Google, role Nhân viên, branding, nội dung seed, cron backup 02:15 + av-scan mỗi giờ + self-test thứ Hai (crontab user aiteam, log ở ~/.local/state/knowledge-site/log/, backup ở ~/backups/knowledge-site, passphrase ~/.config/arabica-knowledge/site-backup-passphrase).
+TASK-005 để in-progress: runbook `docs/runbook-phase1.md` xong (PR #12), site đã deploy; còn **pilot** (mục 9 runbook) là việc của người — đóng TASK-005 khi pilot xong.
+Chờ người (không chặn agent): BACKUP_OFFHOST (đích ngoài host), AV_ALERT_WEBHOOK (Google Chat), cất passphrase backup ngoài server, admin thứ hai đăng nhập rồi gán Admin, thử Gmail cá nhân bị chặn, xóa API token tạm `site-admin-bootstrap` khi không cần nữa.
+Queue không còn item agent tự làm được.
 ---
 
 ## History
+
+- 2026-12-03T03:50Z — PASS — TASK-002 đóng; TASK-006 cron site (PR #11); TASK-005 runbook (PR #12), chờ pilot
 
 - 2026-12-02T14:30Z — PASS — FEAT-002 nội dung khởi tạo + kiến thức viễn thông (PR #10)
 
